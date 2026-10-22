@@ -1,5 +1,3 @@
-import { reduceBalance } from "./balance.js";
-
 const mockLessons = [
     {
         id: 1,
@@ -28,13 +26,13 @@ const mockLessons = [
     {
         id: 5,
         subject: "Phonetics: Perfect British Accent",
-        startDate: "2026-10-19T10:00:00",
+        startDate: "2026-10-23T10:00:00",
         durationMinutes: 60
     },
     {
         id: 6,
         subject: "Test",
-        startDate: "2026-10-16T16:00:00",
+        startDate: "2026-10-28T16:00:00",
         durationMinutes: 60
     }
 ];
@@ -93,7 +91,6 @@ mockLessons.forEach(lesson => {
             button.href = 'https://natasha-moskvichka.github.io/english-school/';
             button.target = '_blank';
             card.appendChild(button);
-            reduceBalance();
         }
 
         else {
@@ -113,9 +110,26 @@ mockLessons.forEach(lesson => {
         button.disabled = true;
         card.appendChild(button);
         pastLessonsContainer.appendChild(card);
-        reduceBalance();
     }
 
 })
+
+export  function getRemainderLessons (studentData) {
+    let pastLessonsCount = 0;
+    studentData.mockLessons.forEach(lesson => {
+        const currentTime = new Date().getTime();
+        const lessonDate = new Date(lesson.startDate);
+        const startTime = lesson.startDate;
+        const startTimeMs = new Date(startTime).getTime();
+        const durationMs = lesson.durationMinutes * 60 * 1000;
+        const endTimeMs = startTimeMs + durationMs;
+
+        if (currentTime >= endTimeMs) {
+            pastLessonsCount += 1;
+        }
+    })
+    const remainderLessons = studentData.totalPurchasedLessons - pastLessonsCount;
+    return remainderLessons;
+}
 
 

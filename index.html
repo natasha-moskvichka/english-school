@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-          content="Личный кабинет ученика онлайн-школы английского языка. Интерактивные домашние задания и расписание.">
+          content="Образовательная платформа. Интерактивные домашние задания и расписание.">
     <title>English School</title>
     <link rel="icon" type="image/x-icon" href="public/favicon.ico">
     <link rel="manifest" href="/manifest.json">
@@ -12,24 +12,11 @@
 </head>
 <body>
 <main class="dashboard">
-    <!-- 1. ШАПКА КАБИНЕТА -->
-    <header class="dashboard__header">
-        <div class="dashboard__user">
-            <div class="dashboard__avatar">N</div>
-            <div class="dashboard__welcome">
-                <span>Welcome back,</span>
-                <h3>User</h3>
-            </div>
-        </div>
-        <div class="dashboard__balance">
-            <span class="dashboard__balance-count"></span>
-            <span class="dashboard__balance-text">lessons left</span>
-        </div>
-    </header>
-
-    <button class="theme-toggle__btn" id="themeToggle" aria-label="Toggle theme">
+    <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme">
         <span class="theme-toggle__icon">🌙</span>
     </button>
+
+    <div id="app" class="auth-container"></div>
 
     <!-- 2. БЛОК ТЕКУЩЕГО УРОКА И ЧАТ С ПРЕПОДАВАТЕЛЕМ -->
     <div class="dashboard__row">

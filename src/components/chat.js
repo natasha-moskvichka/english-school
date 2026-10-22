@@ -1,8 +1,10 @@
-const chatSendBtn = document.querySelector('.teacher-chat__send-btn');
+export function renderChat () {
 
-function createChat () {
-    const chatWindow = document.querySelector('.teacher-chat__window');
-    const chatInput = document.querySelector('.teacher-chat__input');
+    const chatSendBtn = document.querySelector('.teacher-chat__send-btn');
+
+    function createChat() {
+        const chatWindow = document.querySelector('.teacher-chat__window');
+        const chatInput = document.querySelector('.teacher-chat__input');
 
         const messageText = chatInput.value.trim();
         const now = new Date();
@@ -38,8 +40,8 @@ function createChat () {
 
             chatInput.value = '';
         }
+    }
+
+    chatSendBtn.addEventListener('click', () => createChat());
+
 }
-
-chatSendBtn.addEventListener('click', () => createChat());
-
-export { createChat };
