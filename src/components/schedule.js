@@ -26,13 +26,13 @@ const mockLessons = [
     {
         id: 5,
         subject: "Phonetics: Perfect British Accent",
-        startDate: "2026-10-23T10:00:00",
+        startDate: "2026-10-29T10:00:00",
         durationMinutes: 60
     },
     {
         id: 6,
         subject: "Test",
-        startDate: "2026-10-28T16:00:00",
+        startDate: "2026-11-03T16:00:00",
         durationMinutes: 60
     }
 ];
@@ -115,9 +115,11 @@ mockLessons.forEach(lesson => {
 })
 
 export  function getRemainderLessons (studentData) {
-    let pastLessonsCount = 0;
-    studentData.mockLessons.forEach(lesson => {
-        const currentTime = new Date().getTime();
+
+    const currentTime = new Date().getTime();
+
+    return studentData.myStudents.forEach(lesson => {
+        let pastLessonsCount = 0;
         const lessonDate = new Date(lesson.startDate);
         const startTime = lesson.startDate;
         const startTimeMs = new Date(startTime).getTime();
@@ -127,9 +129,14 @@ export  function getRemainderLessons (studentData) {
         if (currentTime >= endTimeMs) {
             pastLessonsCount += 1;
         }
+        const remainderLessons = lesson.countLessons - pastLessonsCount;
+
+        return {
+            ...lesson,
+            remainderLessons: remainderLessons
+        }
     })
-    const remainderLessons = studentData.totalPurchasedLessons - pastLessonsCount;
-    return remainderLessons;
+
 }
 
 

@@ -1,11 +1,3 @@
-const vocabTrainerBtnPrev = document.getElementById('vocabPrev');
-const vocabTrainerBtnNext = document.getElementById('vocabNext');
-const flipCardFront = document.querySelector('.flip-card__front');
-const flipCardBack = document.querySelector('.flip-card__back');
-const flipCard = document.querySelector('.flip-card');
-const plug = flipCardFront.querySelector('span');
-const vocabTrainerCount = document.querySelector('.vocab-trainer__count');
-
 const words = [
     { en: 'To delay', ru: 'задерживать (рейс)' },
     { en: 'In advance', ru: 'заранее, заблаговременно' },
@@ -14,6 +6,8 @@ const words = [
 ];
 
 let currentIndex = 0;
+
+let vocabTrainerBtnPrev, vocabTrainerBtnNext, flipCardFront, flipCardBack, flipCard, plug, vocabTrainerCount;
 
 function updateCard() {
     if (words.length === 0) {
@@ -32,26 +26,34 @@ function updateCard() {
     }
 }
 
-vocabTrainerBtnNext.addEventListener('click', () => {
-    currentIndex += 1;
-    if (currentIndex === words.length) {
-        currentIndex = 0;
-    }
+export function initVocabTrainer() {
+    vocabTrainerBtnPrev = document.getElementById('vocabPrev');
+    vocabTrainerBtnNext = document.getElementById('vocabNext');
+    flipCardFront = document.querySelector('.flip-card__front');
+    flipCardBack = document.querySelector('.flip-card__back');
+    flipCard = document.querySelector('.flip-card');
+    plug = flipCardFront.querySelector('span');
+    vocabTrainerCount = document.querySelector('.vocab-trainer__count');
+
+    vocabTrainerBtnNext.addEventListener('click', () => {
+        currentIndex += 1;
+        if (currentIndex === words.length) {
+            currentIndex = 0;
+        }
+        updateCard();
+    });
+
+    vocabTrainerBtnPrev.addEventListener('click', () => {
+        currentIndex -= 1;
+        if (currentIndex < 0) {
+            currentIndex = words.length - 1;
+        }
+        updateCard();
+    });
+
+    flipCard.addEventListener('click', () => {
+        flipCard.classList.toggle('is-flipped');
+    })
+
     updateCard();
-});
-
-vocabTrainerBtnPrev.addEventListener('click', () => {
-    currentIndex -= 1;
-    if (currentIndex < 0) {
-        currentIndex = words.length - 1;
-    }
-    updateCard();
-});
-
-flipCard.addEventListener('click', () => {
-    flipCard.classList.toggle('is-flipped');
-})
-
-updateCard();
-
-export {updateCard};
+}
