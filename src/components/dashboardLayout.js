@@ -9,8 +9,19 @@ export function renderDashboardLayout (userData) {
    data-module="${tab.id}">${tab.label}</a>
    `).join('');
 
+   let subTitleText = '';
+   let level = '';
+   if (userData.role === 'student') {
+       subTitleText = 'student';
+       level = userData.level;
+   } else if (userData.role === 'teacher') {
+       subTitleText = 'teacher'
+   } else if (userData.role === 'admin') {
+       subTitleText = 'admin'
+   }
+
     return `
-        <div class="app-container"  style="border: 2px dashed blue;">
+        <div class="app-container" style="border: 2px solid darkmagenta">
         <aside class="sidebar">
             <div class="dashboard__user">
                 <div class="dashboard__avatar" style="background-color: var(--color-green);">
@@ -20,7 +31,7 @@ export function renderDashboardLayout (userData) {
                     <span>Welcome back,</span>
                     <h3>${userData.name}</h3>
                 </div>
-                <p class="student-level">${userData.role === 'student' ? `Level: ${userData.level}` : 'Role: teacher'}</p>
+               <p class="student-level">Role: ${subTitleText}  ${level}</p>
             </div>
             
             <nav class="sidebar__nav">${tabsHTML}</nav>
@@ -31,6 +42,5 @@ export function renderDashboardLayout (userData) {
         <div id="modal-container"></div>
 </div>
 </div>
-
     `
 }

@@ -37,7 +37,7 @@ export function studentHW() {
             </div>
             
             <!--  Задание 2. ТРЕНАЖЕР И АРХИВ СЛОВАРЯ -->
-            <div class="dashboard__card vocabulary-section" style="border: 1px solid greenyellow">
+            <div class="dashboard__card vocabulary-section">
             <h4 class="dashboard__section-title">Vocabulary Practice</h4>
             <div class="vocabulary-container">
                 <!-- Интерактивная карточка (Тренажер) -->

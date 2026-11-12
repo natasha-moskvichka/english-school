@@ -1,21 +1,38 @@
-import { renderStudentHome } from "./renderStudentHome.js";
 import { studentHW } from "./studentHW.js";
 import { teacherStudents } from "./teacherStudents.js";
-import { getRemainderLessons } from "./schedule.js";
+import {renderSchedule} from "./schedule.js";
 import { renderChat } from "./renderChat.js";
 import { TABS_CONFIG } from "./tabsConfig.js";
+import { startAdminSession } from "./startAdminSession.js";
+import {generateTeacherDetails} from "./generateTeacherDetails";
 
 const SCREEN_MAP = {
-    'student-home': renderStudentHome,
+    /*'student-home': renderStudentHome,*/
     'student--hw': studentHW,
     'teacher-students': teacherStudents,
-    'schedule': getRemainderLessons,
+    'schedule': renderSchedule,
     'chat': renderChat,
+    'admin': startAdminSession,
+    'allTeachers': generateTeacherDetails,
 }
 
 export function dashboardController (userData) {
     const mainContent = document.querySelector('.main-content');
     const navContainer = document.querySelector('.sidebar__nav');
+    const unReadMsg = navContainer.querySelector('[data-module="chat"]');
+
+    async function checkUnreadMessages(userData) {
+        const response = await fetch('http://localhost:3000/messages');
+        const messageText = await response.json();
+        const filteredMessage = messageText.filter(text => text.isRead === false && (text.studentId === userData.id || text.teacherId === userData.id));
+        const otherMsg = filteredMessage.filter(msg => msg.senderId !== userData.id);
+
+        if (otherMsg.length > 0) {
+            unReadMsg.classList.add('has-unread');
+        }
+    }
+
+    checkUnreadMessages(userData);
 
     if (!navContainer || !mainContent) return;
 
@@ -32,8 +49,7 @@ export function dashboardController (userData) {
         event.preventDefault();
 
         const moduleId = clickedTab.dataset.module;
-        console.log(moduleId)
-        const renderFn = SCREEN_MAP[moduleId];
+        const renderFn = SCREEN_MAP[moduleId]; // Достали функцию из карты
         if (renderFn) {
             navContainer.querySelectorAll('.nav-item').forEach(tab => tab.classList.remove('active'));
             clickedTab.classList.add('active');

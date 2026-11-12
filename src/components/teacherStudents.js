@@ -1,15 +1,23 @@
-import { generateStudentDetails } from "./studentDetails.js";
+import {generateStudentDetails} from "./studentDetails.js";
 
-export function teacherStudents (studentData) {
-    setTimeout(() => initStudentLogic(studentData), 0);
-
-    const studentList = studentData.myStudents || [];
+export function teacherStudents(userData) {
+    setTimeout(() => initStudentLogic(userData), 0);
+    console.log(userData.id);
 
     return `
-    <div class="students-grid">
-            ${studentData.myStudents.map(student => {
-                return `
-                    <div class="student-card">
+    <h4 class="dashboard__section-title">My students</h4>
+    <div class="students-grid"></div>
+    `
+}
+
+async function initStudentLogic(userData) {
+    const studentsGrid = document.querySelector('.students-grid');
+
+    const response = await fetch(`http://localhost:3000/users?teacherId=${userData.id}`)
+    const myStudentsList = await response.json();
+    studentsGrid.innerHTML = myStudentsList.map(student => {
+        return `
+                  <div class="student-card">
                         <div class="student-card__header">
                             <div class="student-card__user-info">
                                 <span class="student-avatar">${student.name.substring(0, 2).toUpperCase()}</span>
@@ -22,13 +30,13 @@ export function teacherStudents (studentData) {
                                <svg width="24" height="24" ><use href="./fonts/sprite.svg#eye"></use></svg>
                             </button>
                             <div class="student-controls">
-                                <span class="badge-lessons student-card__status badge-success">Прошло уроков: ${student.countLessons}</span>
-                                <span class="badge-lessons">${student.homeworkStatus}</span>
+                                <span class="badge-lessons student-card__status badge-success">Прошло уроков: ${student.countLessons || 0}</span>
+                                <span class="badge-lessons">${student.homeworkStatus || 0}</span>
                             </div>
                         </div>
                         <div class="student-card__body">
-                            <span class="badge-status badge-status--lessons">Осталось уроков: ${student.remainderLessons}</span>
-                            <span class="badge-status badge-status--hw-in-progress"> ${student.homeworkStatus}</span>
+                            <span class="badge-status badge-status--lessons">Осталось уроков: ${student.remainderLessons || 0}</span>
+                            <span class="badge-status badge-status--hw-in-progress"> ${student.homeworkStatus || 0}</span>
                         </div>
                         <div class="student-card__footer">
                             <div class="student-card__progress">
@@ -36,17 +44,9 @@ export function teacherStudents (studentData) {
                             </div>
                         </div>
                     </div>
-                `}).join('')}
-            </div>
-    `
-}
+                `
+    }).join('')
 
-function initStudentLogic (studentData) {
-    const studentsGrid = document.querySelector('.students-grid');
-    const currentStudent = document.querySelector('.details-btn');
-
-    const myStudents = studentData.myStudents || [];
-    console.log(studentsGrid)
 
     studentsGrid?.addEventListener('click', (event) => {
         const clickedBtn = event.target.closest('.details-btn');
@@ -59,7 +59,7 @@ function initStudentLogic (studentData) {
         }
 
         const studentId = clickedBtn.dataset.id;
-        const currentStudentData = myStudents.find(student => student.id === studentId);
+        const currentStudentData = myStudentsList.find(student => student.id === studentId);
 
         if (currentStudentData) {
             modalContainer.innerHTML = generateStudentDetails(currentStudentData);

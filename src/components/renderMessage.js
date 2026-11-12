@@ -1,4 +1,4 @@
-export function renderMessage(newMessage, chatWindow, currentUserRole) {
+export function renderMessage(newMessage, chatWindow, currentUserId) {
 
     const dateObj = new Date(newMessage.time);
     const finalTime = dateObj.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
@@ -7,9 +7,9 @@ export function renderMessage(newMessage, chatWindow, currentUserRole) {
             const newMessageAuthorRole = document.createElement('div');
             newMessageAuthorRole.classList.add('chat__msg');
 
-            if (newMessage.author === currentUserRole) {
+            if (newMessage.senderId === currentUserId) {
                 newMessageAuthorRole.classList.add('chat__msg--own');
-            } else if (newMessage.author !== currentUserRole) {
+            } else if (newMessage.senderId !== currentUserId) {
                 newMessageAuthorRole.classList.add('chat__msg--incoming');
             }
 

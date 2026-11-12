@@ -1,4 +1,3 @@
-import {getRemainderLessons} from "./schedule.js";
 
 export function createBalanceTemplate(studentData) {
     return `

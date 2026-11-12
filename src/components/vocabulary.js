@@ -13,7 +13,6 @@ function updateCard() {
     if (words.length === 0) {
         plug.textContent = 'No words for today';
         vocabTrainerCount.textContent = `Daily Card ( ${currentIndex} of ${words.length} )`;
-        console.log(currentIndex)
 
     } else if (words.length > 1) {
         vocabTrainerBtnPrev.classList.remove('disabled');

@@ -28,6 +28,10 @@
   --color-error: #dc3545;
   --bg-error: #fdf5f6;
 
+  //--color-general: #4caf50;       /* Зеленый для обычных уроков */
+  //--color-ielts: #2196f3;         /* Строгий синий для IELTS */
+  //--color-speaking: #ff9800;      /* Яркий оранжевый для разговорного клуба */
+
   --bg-warm: #fbfaf7;
   --bg-card: #ffffff;
   --text-main: #2d312e;
@@ -77,6 +81,7 @@ body {
   color: var(--color-text-main);
   margin: 0;
   padding: 20px;
+  height: 100vh;
 }
 
 .dashboard {
@@ -85,6 +90,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  height: 100%;
 
   &__header {
     display: flex;
@@ -108,13 +114,12 @@ body {
   border-radius: 16px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
   display: flex;
-  flex-direction: column;
   gap: 16px;
 }
 
 .dashboard__row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 20px;
 }
 
@@ -254,29 +259,140 @@ body {
 .chat {
   display: flex;
   flex-direction: column;
-  height: 280px;
-}
+  height: 75vh; // Фиксируем высоту чата, чтобы скроллились только сообщения, а не вся страница
+  min-height: 450px;
+  max-width: 100%;
+  min-width: 0;
 
-.chat__window {
-  flex-grow: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-right: 5px;
-}
+  // Общий контейнер для списка учеников и окна переписки
+  &__layout {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    overflow: hidden; // Чтобы ничего не вылезало за пределы карточки
+    margin-top: 12px;
+  }
 
-.chat__controls {
-  display: flex;
-  gap: 6px;
+  // Левая колонка: список студентов (появляется только у учителя)
+  .students-list__chat {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 12px;
+    border-right: 1px solid rgba(184, 184, 184, 0.25);
+    overflow-y: auto;
+
+    // Кнопки выбора ученика внутри списка
+    .btn-student {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      background-color: transparent;
+      color: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: rgba(184, 184, 184, 0.15);
+      }
+
+      // Класс для активного выбранного ученика
+      &.active {
+        background-color: var(--color-accent);
+        color: var(--color-text-on-accent);
+        font-weight: 600;
+      }
+    }
+
+  }
+
+  // Правая колонка: обёртка для переписки и формы ввода
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(184, 184, 184, 0.06);
+    border: 1px solid rgba(184, 184, 184, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  // Само окно с историей сообщений
+  &__window {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  // Нижняя панель с инпутом и кнопкой
+  &__controls {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    background-color: rgba(184, 184, 184, 0.08);
+    border-top: 1px solid rgba(184, 184, 184, 0.2);
+  }
+
+  &__input {
+    flex: 1;
+    padding: 10px 16px;
+    border: 1px solid rgba(184, 184, 184, 0.35);
+    border-radius: 20px;
+    background-color: transparent;
+    color: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+    min-width: 0;
+
+    &:focus {
+      border-color: var(--color-accent);
+    }
+
+    &::placeholder {
+      color: var(--color-text-second);
+    }
+  }
+
+  &__send-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.9;
+    }
+
+    &:active {
+      transform: scale(0.97); // Лёгкий эффект нажатия
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
 }
 
 .chat__msg {
   max-width: 80%;
-  padding: 10px 12px;
+  padding: 6px 10px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 12px;
   position: relative;
 }
 
@@ -314,22 +430,6 @@ body {
   gap: 8px;
 }
 
-.chat__input {
-  flex-grow: 1;
-  padding: 10px;
-  border: 1px solid var(--color-text-second);
-  border-radius: 8px;
-  outline: none;
-}
-
-.chat__send-btn {
-  background: var(--color-text-main);
-  color: var(--color-white);
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-}
 
 /* 3. Раздел словаря */
 .vocabulary-container {
@@ -443,15 +543,15 @@ body {
 
 .flip-card__front {
   background-color: var(--color-white);
-  color:  var(--color-text-main);
+  color: var(--color-text-main);
   font-size: 18px;
   font-weight: bold;
-  border: 1px solid  var(--color-text-second);
+  border: 1px solid var(--color-text-second);
 }
 
 .flip-card__back {
   background-color: var(--color-accent);
-  color: var(--color-text-main);
+  color: var(--color-text-on-accent);
   transform: rotateY(180deg);
   font-size: 15px;
 }
@@ -567,11 +667,38 @@ body {
   padding: 12px;
   background: var(--color-disabled);
   border-radius: 12px;
+  border-left: 5px solid var(--lesson-color, #ccc);
+}
+
+.schedule__item--general {
+  --lesson-color: var(--color-success);
+  color: var(--color-success);
+  background-color: var(--bg-success);
+}
+
+.schedule__item--ielts {
+  --lesson-color: var(--color-sched-blue);
+  background-color: #f0f4f9;
+}
+
+.schedule__item--ielts div > p,
+.schedule__item--ielts div {
+  color: var(--color-text-on-accent);
+}
+
+.schedule__item--speaking-club {
+  --lesson-color: var(--color-accent);
+  background-color: #fffdf0;
+}
+
+.schedule__item--speaking-club div > p,
+.schedule__item--speaking-club div {
+  color: var(--color-text-on-accent);
 }
 
 .schedule__item--next {
-  background: var(--color-white);
-  border: 1px solid var(--color-sched-blue);
+  //background: var(--color-white);
+  //border: 1px solid var(--color-sched-blue);
 }
 
 .schedule__date {
@@ -780,8 +907,12 @@ body {
 
 // Анимации для плавности интерфейса
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes scaleUp {
@@ -794,6 +925,7 @@ body {
     transform: scale(1) translateY(0);
   }
 }
+
 /*=============================*/
 // Глобальные настройки
 body {
@@ -807,8 +939,10 @@ body {
 .app-container {
   display: grid;
   grid-template-columns: minmax(240px, 260px) 1fr;
-  min-height: 100vh;
+  grid-template-rows: 1fr;
+  align-items: stretch;
   width: 100%;
+  height: 100%;
 }
 
 // Стили боковой панели
@@ -820,6 +954,7 @@ body {
   padding: 12px;
   gap: 24px;
   box-sizing: border-box;
+  height: 100%;
 
   &__logo h2 {
     margin: 0 0 40px 0;
@@ -840,6 +975,7 @@ body {
       border-radius: var(--radius-main);
       font-weight: 500;
       transition: all 0.2s ease;
+      position: relative;
 
       &:hover {
         background-color: var(--color-disabled);
@@ -850,6 +986,19 @@ body {
         background-color: var(--color-accent);
         color: var(--color-text-on-accent);
       }
+    }
+
+    .has-unread::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 16px;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--color-error);
+      box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25); // Лёгкое мягкое свечение вокруг точки
     }
   }
 
@@ -877,6 +1026,7 @@ body {
         font-weight: 600;
         color: var(--text-main);
       }
+
       .profile-role {
         font-size: 12px;
         color: var(--text-secondary);
@@ -890,7 +1040,10 @@ body {
       font-size: 18px;
       padding: 4px;
       border-radius: 8px;
-      &:hover { background-color: var(--color-disabled); }
+
+      &:hover {
+        background-color: var(--color-disabled);
+      }
     }
   }
 
@@ -911,6 +1064,7 @@ body {
 // Главная контентная область
 .main-content {
   padding: 20px;
+  height: 100%;
 
   .main-header {
     display: flex;
@@ -918,7 +1072,10 @@ body {
     align-items: center;
     margin-bottom: 32px;
 
-    h1 { margin: 0; font-size: 28px; }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
   }
 }
 
@@ -949,7 +1106,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-   // margin-bottom: 20px;
+    // margin-bottom: 20px;
     gap: 12px;
   }
 
@@ -1009,7 +1166,7 @@ body {
 
   .badge-lessons {
     font-size: 11px;
-    padding: 6px 10px;
+    padding: 4px 8px;
     border-radius: 8px;
     font-weight: 500;
     display: inline-flex;
@@ -1018,6 +1175,7 @@ body {
     white-space: nowrap;
     line-height: 1;
     transition: background-color 0.2s ease, color 0.2s ease;
+    width: fit-content;
 
     // Нейтральное состояние по умолчанию (например, для статуса "in_progress")
     color: var(--text-secondary);
@@ -1034,6 +1192,13 @@ body {
       color: var(--color-error);
       background-color: var(--bg-error);
     }
+  }
+
+  .student-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
   }
 
   // Дополнительный класс-модификатор, если он нужен для позиционирования внутри карточки
@@ -1127,9 +1292,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  height: 100%;
   background-color: var(--bg-warm);
- // padding: 20px;
+  // padding: 20px;
   position: relative;
   transition: background-color 0.3s ease;
 }
@@ -1285,7 +1450,11 @@ body {
     .forgot-link {
       color: var(--text-secondary);
       text-decoration: none;
-      &:hover { color: var(--text-main); text-decoration: underline; }
+
+      &:hover {
+        color: var(--text-main);
+        text-decoration: underline;
+      }
     }
   }
 
@@ -1327,6 +1496,7 @@ body {
     box-shadow: 0 0 0 3px rgba(249, 220, 74, 0.1);
   }
 }
+
 /*dashboard student*/
 .student-dashboard-grid {
   display: grid;
@@ -1383,14 +1553,109 @@ body {
   border-bottom: 1px solid var(--border-light);
   font-size: 14px;
 
-  &:last-child { border-bottom: none; }
-  .topic-date { color: var(--text-secondary); }
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .topic-date {
+    color: var(--text-secondary);
+  }
+}
+
+#add-student-form {
+  display: grid;
+  // На широком экране поля выстраиваются в 3 аккуратные колонки
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background-color: rgba(184, 184, 184, 0.06);
+  border: 1px solid rgba(184, 184, 184, 0.2);
+  border-radius: 14px;
+
+  // Общие стили для всех полей ввода и выпадающих списков
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 1px solid rgba(184, 184, 184, 0.35);
+    border-radius: 10px;
+    background-color: transparent;
+    color: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: var(--color-accent);
+    }
+
+    &::placeholder {
+      color: var(--color-text-second);
+    }
+  }
+
+  // Выпадающие списки: задаём фон для опций, чтобы текст не сливался в тёмной теме
+  select {
+    cursor: pointer;
+
+    background-color: var(--bg-card);
+    color: var(--color-text-main);
+  }
+
+  // Кнопка отправки занимает 3-ю ячейку второго ряда
+  button[type="submit"] {
+    width: 100%;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+      opacity: 0.9;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  // Адаптив под планшеты (2 колонки)
+  @media (max-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Адаптив под смартфоны (1 колонка + защита от авто-зума iOS)
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    gap: 12px;
+
+    input,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+// Сетка для списка карточек преподавателей под формой
+.teachers-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
 }
 
 
 @media (max-width: 768px) {
   .dashboard__card {
     padding: 12px;
+    flex-direction: column;
   }
 
   .dashboard__row {
@@ -1399,17 +1664,109 @@ body {
   }
 
   .app-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
   .sidebar {
-    width: 100%;
+    //width: 100%;
+    border: 1px solid red;
     border-right: 0;
     padding: 12px;
   }
 
   .main-content {
     padding: 0;
+  }
+
+  .student-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .student-card .student-controls {
+    align-items: flex-start;
+  }
+
+  .student-card .details-btn {
+    align-self: flex-start;
+  }
+
+  .modal-card {
+    padding: 12px;
+    margin: 12px;
+  }
+
+  .chat {
+    height: calc(100dvh - 140px);
+    min-height: 380px;
+
+
+    &__layout {
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    // Превращаем боковую панель учителя в горизонтальную ленту сверху
+    .students-list__chat {
+      width: 100%;
+      max-width: 100%;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding-right: 0;
+      padding-bottom: 10px;
+      border-right: none;
+      border-bottom: 1px solid rgba(184, 184, 184, 0.25);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      .btn-student {
+        width: auto;
+       flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 8px 16px;
+        border-radius: 20px;
+        background-color: rgba(184, 184, 184, 0.12);
+        font-size: 13px;
+
+        // Поправляем позицию красного кружка на компактной таблетке
+        &.has-unread::after {
+          top: 4px;
+          right: 4px;
+          transform: none;
+          width: 7px;
+          height: 7px;
+        }
+      }
+    }
+
+    &__window {
+      padding: 12px;
+      gap: 10px;
+    }
+
+    &__controls {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    &__input {
+      padding: 8px 14px;
+      // Важный UX-трюк для iPhone: шрифт не меньше 16px,
+      // иначе Safari принудительно приблизит экран при клике на инпут
+      font-size: 16px;
+    }
+
+    &__send-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
   }
 }

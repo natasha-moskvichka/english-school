@@ -1,4 +1,5 @@
 export function generateStudentDetails(studentData) {
+    console.log(studentData)
     return `
 <div class="modal-overlay">
     <div class="modal-card">

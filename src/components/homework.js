@@ -11,6 +11,5 @@ export function initAudioTrainer () {
                 option.classList.add('success');
             } else option.classList.add('error');
         })
-        console.log(option)
     })
 }
