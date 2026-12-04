@@ -18,7 +18,7 @@ export function renderChat(userData) {
                       <div class="chat__window"></div>
                         <div class="chat__controls">
                             <input class="chat__input" type="text" placeholder="Напишите сообщение...">
-                            <button class="chat__send-btn">Отправить</button>
+                            <button class="btn chat__send-btn">Отправить</button>
                         </div>
                     </div>
             </div>    

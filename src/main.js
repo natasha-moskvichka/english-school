@@ -1,4 +1,5 @@
-import '../style/style.scss';
+//import '../style/style.scss';
+import '../style/main.scss';
 import './components/theme.js';
 import './components/homework.js';
 import {initAuthRole} from "./components/authForm.js";
@@ -15,7 +16,7 @@ const savedUserId = localStorage.getItem('currentUserId');
 
 
 function initLogout() {
-    const btnLogout = document.querySelector('.logout-btn');
+    const btnLogout = document.querySelector('.btn--logout');
 
     if (btnLogout) {
         btnLogout.addEventListener('click', () => {

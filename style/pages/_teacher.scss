@@ -1,0 +1,175 @@
+.students-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.student-card {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-main);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+  box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .details-btn {
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
+    color: var(--text-main);
+    display: flex;
+    align-self: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 10px;
+
+    &:hover {
+      background-color: var(--color-disabled);
+    }
+  }
+
+  .student-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-on-color);
+    background-color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  &__meta {
+    h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+  }
+
+  &__level {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .badge-lessons {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    line-height: 1;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    width: fit-content;
+
+    // Нейтральное состояние по умолчанию (например, для статуса "in_progress")
+    color: var(--text-secondary);
+    background-color: var(--color-disabled);
+
+    // Специфический класс успеха (для количества уроков или проверенной домашки)
+    &.badge-success {
+      color: var(--color-success);
+      background-color: var(--bg-success);
+    }
+
+    // Если в будущем добавится статус ошибки (например, просроченный дедлайн)
+    &.badge-error {
+      color: var(--color-error);
+      background-color: var(--bg-error);
+    }
+  }
+
+  .student-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+  }
+
+  // Дополнительный класс-модификатор, если он нужен для позиционирования внутри карточки
+  .student-card__status {
+    letter-spacing: 0.2px;
+  }
+
+  .student-action-btn {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+
+    &:hover {
+      background-color: var(--color-disabled);
+      border-color: var(--color-text-second);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    //margin-bottom: 20px;
+  }
+
+  // Базовый бэдж для всех статусов
+
+
+  &__footer {
+    margin-top: auto;
+  }
+
+  &__progress {
+    height: 6px;
+    background-color: var(--color-disabled);
+    border-radius: 100px;
+    overflow: hidden;
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--color-accent);
+      border-radius: 100px;
+      transition: width 0.4s ease;
+    }
+  }
+}

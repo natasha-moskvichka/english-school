@@ -10,7 +10,9 @@ export const TABS_CONFIG = {
         { id: 'chat', label: 'Chat' }
     ],
     admin: [
-        { id: 'schedule', label: 'My schedule' },
-        { id: 'allTeachers', label: 'All teachers' }
+        { id: 'schedule', label: 'Расписание' },
+        { id: 'allTeachers', label: 'Преподаватели' },
+        { id: 'allStudents', label: 'Студенты' },
+        { id: 'finance', label: 'Финансы' }
     ]
 }

@@ -5,13 +5,11 @@ export function generateStudentDetails(studentData) {
     <div class="modal-card">
         <div class="modal-card__header">
             <h3>Детальная информация</h3>
-              <button class="close-modal-btn">&times;</button> 
+              <button class="btn close-modal-btn">&times;</button> 
         </div>
          <div class="modal-card__body">
         <p>Name: <strong>${studentData.name}</strong></p>
         <p class="badge-lessons">Level: <strong>${studentData.level}</strong></p>
-        <p>Date of last lesson: </p>
-        <p>Topic: </p>
     </div>
     </div>
 </div>

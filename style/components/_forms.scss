@@ -1,0 +1,71 @@
+#form-add-student,
+#form-add-teacher,
+#form-add-lesson,
+#form-add-homework {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+dialog {
+  max-width: 400px;
+}
+//.form-stack,
+//.form-control,
+  dialog,
+  input,
+  textarea,
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: var(--accent-primary);
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      font-size: 16px;
+    }
+  }
+
+.form-stack,
+#form-add-student,
+#form-add-teacher,
+#form-add-lesson,
+#form-add-homework {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lesson-title {
+  background-color: var(--bg-card);
+  color: var(--color-text-on-accent);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+#lesson button {
+  width: fit-content;
+  margin: 0 auto;
+  border: none;
+  background-color: red;
+  color: var(--color-text-on-accent);
+}
+
+
+
+

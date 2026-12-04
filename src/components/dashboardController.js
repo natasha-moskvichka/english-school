@@ -4,7 +4,10 @@ import {renderSchedule} from "./schedule.js";
 import { renderChat } from "./renderChat.js";
 import { TABS_CONFIG } from "./tabsConfig.js";
 import { startAdminSession } from "./startAdminSession.js";
-import {generateTeacherDetails} from "./generateTeacherDetails";
+import {generateTeacherDetails} from "./generateTeacherDetails.js";
+import {renderAllStudents} from "./renderAllStudents.js";
+import {renderAllTeachers} from "./renderAllTeachers.js";
+import {renderAdminFinance} from "./adminFinance.js";
 
 const SCREEN_MAP = {
     /*'student-home': renderStudentHome,*/
@@ -13,7 +16,10 @@ const SCREEN_MAP = {
     'schedule': renderSchedule,
     'chat': renderChat,
     'admin': startAdminSession,
-    'allTeachers': generateTeacherDetails,
+    'allTeachers': renderAllTeachers,
+  /*  'allTeachers': generateTeacherDetails,*/
+    'allStudents': renderAllStudents,
+    finance: renderAdminFinance
 }
 
 export function dashboardController (userData) {

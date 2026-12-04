@@ -1,0 +1,69 @@
+:root {
+  /*Фоны и поверхности*/
+  --bg-main: #fbfaf7;
+  --bg-card: #ffffff;
+  --bg-subtle: #f2efe9;
+
+  /*Текст и границы*/
+  --text-main: #2d312e;
+  --text-on-color: #ffffff;
+  --text-secondary: #5a625d;
+  --text-muted: #8c918d;
+  --border-color: #e6e3dc;
+
+  /*Брендовые акценты*/
+  --accent-primary: #f9dc4a;
+  --color-text-on-accent:#1e1e1c;
+  --color-sched-burgundy: #6e2832;
+
+  /*Палитра для для статусов, уроков и бейджей*/
+  --bg-success: #eaf7ef;
+  --bg-error: #fdf0f1;
+  --bg-info: #eef4fb;
+  --bg-warning: #fef5e7;
+
+  --color-success: #1b7a3d;
+  --color-error: #c5303e;
+  --color-info: #2b5b9e;
+  --color-warning: #b45309;
+
+  --color-blue: #9cb3d3;
+  --color-green: #9cd3b3;
+  --border-light: #e9e7e2;
+  --radius-main: 14px;
+  --shadow-sm: 0 2px 8px rgba(45, 49, 46, 0.04);
+  --shadow-md: 0 10px 30px rgba(45, 49, 46, 0.06);
+}
+
+[data-theme = "dark"] {
+  /*Фоны и поверхности*/
+  --bg-main: #181a19;
+  --bg-card: #222523;
+  --bg-subtle: #2a2e2b;
+
+  /*Текст и границы*/
+  --text-main: #f3f2ee;
+  --text-on-color: #121413;
+  --text-secondary: #a1a6a2;
+  --text-muted: #6e7370;
+  --border-color: #3a3f3c;
+
+  /*Брендовые акценты*/
+  --accent-primary: #f9dc4a;
+  --color-text-on-accent: #1e1e1c;
+  --color-sched-burgundy: #e06c75;
+
+  /*Палитра для для статусов, уроков и бейджей*/
+  --bg-success: rgba(74, 222, 128, 0.14);
+  --bg-error: rgba(248, 113, 113, 0.14);
+  --bg-info: rgba(96, 165, 250, 0.14);
+  --bg-warning: rgba(251, 191, 36, 0.14);
+
+  --color-success: #4ade80;
+  --color-error: #f87171;
+  --color-info: #60a5fa;
+  --color-warning: #fbbf24;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+}

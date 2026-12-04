@@ -1,107 +1,141 @@
-import { initVocabTrainer } from "./vocabulary.js";
-import { initAudioTrainer } from "./homework.js";
+// import { initVocabTrainer } from "./vocabulary.js";
+// import { initAudioTrainer } from "./homework.js";
 
-export function studentHW() {
-    setTimeout(() => initVocabTrainer(), 0);
-    setTimeout(() => initAudioTrainer(), 0);
+export function studentHW(userData) {
+    setTimeout(() => initHomeworkLogic(userData), 0);
+    setTimeout(() => bindStudentHwEvents(userData), 0);
+//Это отдельная вкладка в личном кабинете, куда заходит сам ученик.
+// С файлами учителя он вообще никак
+// не связан напрямую — они общаются только через базу данных db.json.
 
+    //Функция 1 (Витрина) — studentHomework: Возвращает пустой заголовок
+    // и коробку <div class="student-hw-list">, а через setTimeout запускает вторую функцию.
     return `
-    <section class="dashboard__card homework">
-        <h4 class="dashboard__section-title">Current Homework Assignment</h4>
-        <div class="homework__container">
-            <!-- Задание 1: Аудирование + Тест -->
-            <div class="homework__task-block">
-                <div class="homework__task-meta">
-                    <span class="homework__task-tag">Listening & Grammar</span>
-                    <span class="homework__task-status homework__task-status--new">New</span>
-                </div>
-                <h5 class="homework__task-title">Audio: "My Ideal Vacation"</h5>
-                <p class="homework__task-desc">Listen to the speaker talking about their recent road trip and choose the
-                    correct answer below.</p>
-
-                <audio class="homework__audio" controls src="audio/b1-travel-story.mp3"></audio>
-
-                <div class="homework__quiz">
-                    <p class="homework__question">1. What was the highlight of the speaker's road trip?</p>
-                    <label class="homework__answer-option">
-                        <input type="radio" name="q1" value="towns"> Exploring historical towns and tasting local food.
-                    </label>
-                    <label class="homework__answer-option">
-                        <input type="radio" name="q1" value="camping"> Camping near a beautiful lake without Wi-Fi.
-                    </label>
-                    <label class="homework__answer-option">
-                        <input type="radio" name="q1" value="spain"> Visiting Spain to practice the language.
-                    </label>
-                </div>
-
-            </div>
-            
-            <!--  Задание 2. ТРЕНАЖЕР И АРХИВ СЛОВАРЯ -->
-            <div class="dashboard__card vocabulary-section">
-            <h4 class="dashboard__section-title">Vocabulary Practice</h4>
-            <div class="vocabulary-container">
-                <!-- Интерактивная карточка (Тренажер) -->
-                <div class="vocab-trainer">
-                    <p class="vocab-trainer__subtitle">
-                        <span class="vocab-trainer__count"></span>
-                    </p>
-                    <div class="flip-card">
-                        <div class="flip-card__inner">
-                            <div class="flip-card__front">
-                                <span></span>
-                            </div>
-                            <div class="flip-card__back">
-                                <p></p>
-                            </div>
-                        </div>
-                    </div>
-                    <p class="dashboard__hint">💡 Click the card to flip and see translation</p>
-                    <div class="vocab-trainer__nav">
-                        <button class="vocab-trainer__nav-btn disabled" id="vocabPrev">← Prev</button>
-                        <button class="vocab-trainer__nav-btn disabled" id="vocabNext">Next →</button>
-                    </div>
-            </div>
-
-            <!-- Архив личного словаря ученика -->
-                <div class="vocab-archive">
-                    <h5 class="vocab-archive__title">Your Dictionary (B1 Words)</h5>
-                    <div class="vocab-archive__list">
-                        <div class="vocab-archive__item">
-                            <strong class="vocab-archive__word">Anxiety</strong>
-                            <span class="vocab-archive__translation">— тревога, беспокойство</span>
-                        </div>
-                        <div class="vocab-archive__item">
-                            <strong class="vocab-archive__word">To delayed</strong>
-                            <span class="vocab-archive__translation">— задерживать (рейс)</span>
-                        </div>
-                        <div class="vocab-archive__item">
-                            <strong class="vocab-archive__word">In advance</strong>
-                            <span class="vocab-archive__translation">— заранее, заблаговременно</span>
-                        </div>
-                        <div class="vocab-archive__item">
-                            <strong class="vocab-archive__word">Reasonable</strong>
-                            <span class="vocab-archive__translation">— разумный, приемлемый</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-            <!-- Задание 3: Письменная работа (Вместо PDF) -->
-            <div class="homework__task-block">
-                <div class="homework__task-meta">
-                    <span class="homework__task-tag">Writing Practice</span>
-                </div>
-                <h5 class="homework__task-title">Your Story: "An Unexpected Travel Experience"</h5>
-                <p class="homework__task-desc">Write a short paragraph (80–120 words) about a time you had a problem
-                    while travelling. Use past tenses (Past Simple / Past Continuous).
-                </p>
-    
-                <textarea class="homework__textarea" placeholder="Last year, while I was travelling to..."></textarea>
-            </div>
-
-            <button class="homework__submit-btn" id="submitHomeworkBtn">Submit Homework to Teacher</button>
-        </div>
-    </section>
+<div class="container">
+    <h4 class="dashboard__section-title">Мои домашние задания</h4>
+    <div class="student-hw-list">
+</div>
    `
+}
+
+async function initHomeworkLogic(userData) {
+    //•
+    // 	• initStudentHomework:
+    // 		1. Идет в db.json и просит: «Дай мне домашки только для этого ученика» (запрос GET).
+    // 		2. Рисует карточки заданий. Если задание новое — рисует внутри
+    // 		поле для ответа и кнопку «Отправить».
+    // 		3. Когда ученик пишет ответ и жмет «Отправить», эта функция отправляет ответ
+    // 		в db.json и меняет статус на 'submitted' (запрос PATCH), а затем заново
+    // 		перерисовывает список.
+    const studentHwList = document.querySelector('.student-hw-list');
+    if (!studentHwList) return;
+
+    const response = await fetch(`http://localhost:3000/homeworks?studentId=${userData.id}`);
+    const allHomeworks = await response.json();
+    console.log(allHomeworks);
+
+    studentHwList.innerHTML = allHomeworks.map(allHomework => {
+        let homeworkStatusClass = 'hw-card--empty';
+        let homeworkText = getStatusLabel(allHomework.status);
+        let bodyHtml = '';
+
+        if (allHomework.status === 'assigned') {
+            homeworkStatusClass = allHomework.status === 'revision' ? 'hw-card--revision' : 'hw-card--assigned';
+            bodyHtml = `
+                    <form>
+                    <!-- Форма ответа ученика -->
+                        <div class="hw-card__answer-form">
+                            <textarea class="hw-card__textarea" placeholder="Напишите ваш ответ или вставьте ссылку..."></textarea>
+                            <button type="button" class="btn-submit js-submit-hw" data-id="${allHomework.id}">Отправить на проверку</button>
+                        </div>
+                    </form>
+                `
+
+        }   else if (allHomework.status === 'revision') {
+            homeworkStatusClass = 'hw-card--revision';
+            bodyHtml = `
+                    <div class="hw-card__revision">
+                        <p><strong>Ваш ответ: </strong>${allHomework.studentAnswer}</p>
+                        <p class="hw-card__feedback"><strong>Комментарий учителя: </strong>${allHomework.teacherComment}</p>
+                        
+                        <form>
+                            <div class="hw-card__answer-form">
+                                <textarea class="hw-card__textarea" placeholder="Исправьте ваш ответ...">${allHomework.studentAnswer}</textarea>
+                                <button type="button" class="btn-submit js-submit-hw" data-id="${allHomework.id}">Отправить повторно</button>
+                            </div>
+                        </form>
+                    </div>
+                `
+        }   else if (allHomework.status === 'submitted') {
+            homeworkStatusClass = 'hw-card--submitted';
+            bodyHtml = `
+                    <div class="hw-card__submitted-info">
+                        <p><strong>Ваш ответ: </strong>${allHomework.studentAnswer}</p>
+                    </div>
+                `
+
+        }  else if (allHomework.status === 'completed') {
+            homeworkStatusClass = 'hw-card--completed';
+            bodyHtml = `
+                    <div class="hw-card__result">
+                        <p><strong>Ваш ответ: </strong>${allHomework.studentAnswer}</p>
+                        <p class="hw-card__feedback"><strong>Комментарий учителя: </strong>${allHomework.teacherComment}</p>
+                    </div>
+                `
+        }
+
+        return `
+        <div class="hw-card ${homeworkStatusClass}">
+            <div class="hw-card__header">
+                <h3 class="hw-card__title">${allHomework.title}</h3>
+                <span class="hw-card__badge ${homeworkStatusClass}">${homeworkText}</span>
+            </div>
+
+            <p class="hw-card__description">${allHomework.description}</p>
+            ${allHomework.taskLink ? `<a href="${allHomework.taskLink}" class="hw-card__link" target="_blank">Материалы к уроку</a>` : ''}
+            
+            ${bodyHtml}
+        </div>
+        `
+    }).join('')
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        assigned: 'Задано',
+        submitted: 'На проверке',
+        revision: 'На доработке',
+        completed: 'Проверено'
+    };
+    return labels[status] || status;
+}
+
+function bindStudentHwEvents (userData) {
+    const studentHwList = document.querySelector('.student-hw-list');
+
+    studentHwList.addEventListener('click', async (evt) => {
+        evt.preventDefault();
+
+        const submitHwBtn = evt.target.closest('.js-submit-hw');
+        if (!submitHwBtn) return;
+
+        const hwId = submitHwBtn.dataset.id;
+        const card = submitHwBtn.closest('.hw-card');
+        const textarea = card.querySelector('.hw-card__textarea');
+        const answerText = textarea.value.trim();
+        if (!answerText) return;
+
+        const response = await fetch(`http://localhost:3000/homeworks/${hwId}`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ studentAnswer: answerText, status: 'submitted'})
+        })
+
+        if(response.ok) {
+            initHomeworkLogic(userData);
+        }
+    })
+
 }

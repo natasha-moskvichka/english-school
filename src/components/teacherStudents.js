@@ -1,21 +1,56 @@
 import {generateStudentDetails} from "./studentDetails.js";
+import {generateHomeworkModal, initHomeworkModalEvents} from "./homeworkModal.js";
+
+let currentStudents = [];
+let currentHomeworks = [];
+let currentUser = null;
 
 export function teacherStudents(userData) {
-    setTimeout(() => initStudentLogic(userData), 0);
-    console.log(userData.id);
+    currentUser = userData;
+
+    setTimeout(() => {
+        const grid = document.querySelector('.students-grid');
+        initStudentLogic();
+        if (grid) bindGridEvents(grid);
+    }, 0);
 
     return `
-    <h4 class="dashboard__section-title">My students</h4>
-    <div class="students-grid"></div>
+    <div class="container">
+        <h4 class="dashboard__section-title">My students</h4>
+        <div class="students-grid"></div>
+    </div>
     `
 }
 
-async function initStudentLogic(userData) {
+async function initStudentLogic() {
     const studentsGrid = document.querySelector('.students-grid');
 
-    const response = await fetch(`http://localhost:3000/users?teacherId=${userData.id}`)
-    const myStudentsList = await response.json();
-    studentsGrid.innerHTML = myStudentsList.map(student => {
+    if (!studentsGrid) return;
+
+    /*const response = await fetch(`http://localhost:3000/users?teacherId=${currentUser.id}`)
+    const myStudentsList = await response.json();*/
+
+    const [responseStudent, responseHomework] = await Promise.all([fetch(`http://localhost:3000/users?teacherId=${currentUser.id}`), fetch(`http://localhost:3000/homeworks?teacherId=${currentUser.id}`)])
+    currentStudents = await responseStudent.json();
+    currentHomeworks = await responseHomework.json();
+    console.log('Когда учитель нажимает на эту кнопку, этот файл «звонит» во второй файл (homeworkModal.js) и говорит: Открой окно для вот этого ученика, вот его старые домашки')
+
+    studentsGrid.innerHTML = currentStudents.map(student => {
+        const studentHomework = currentHomeworks.filter(homework => homework.studentId === student.id);
+        const submittedCount =  studentHomework.filter(hm => hm.status === 'submitted').length;
+        const hasAssigned = studentHomework.some(hm => hm.status === 'assigned' || hm.status === 'revision');
+
+        let homeworkBtnText = 'Задать домашнее задание';
+        let homeworkBtnClass = 'badge-status--hw-empty';
+
+            if (submittedCount > 0) {
+                homeworkBtnText = `Проверить домашнее задание: <span class="hw-badge">${submittedCount}</span>`;
+                homeworkBtnClass = 'badge-status--hw-in-progress';
+            } else if (hasAssigned) {
+                homeworkBtnText = 'ДЗ в работе';
+                homeworkBtnClass = 'badge-status--hw-in-progress';
+        }
+
         return `
                   <div class="student-card">
                         <div class="student-card__header">
@@ -31,12 +66,12 @@ async function initStudentLogic(userData) {
                             </button>
                             <div class="student-controls">
                                 <span class="badge-lessons student-card__status badge-success">Прошло уроков: ${student.countLessons || 0}</span>
-                                <span class="badge-lessons">${student.homeworkStatus || 0}</span>
+                                <span class="badge-lessons">${student.defaultLessonTypeId || 'General'}</span>
                             </div>
                         </div>
                         <div class="student-card__body">
                             <span class="badge-status badge-status--lessons">Осталось уроков: ${student.remainderLessons || 0}</span>
-                            <span class="badge-status badge-status--hw-in-progress"> ${student.homeworkStatus || 0}</span>
+                            <button type="button" class="btn badge-status ${homeworkBtnClass} js-hw-btn" data-student-id="${student.id}"> ${homeworkBtnText}</button>
                         </div>
                         <div class="student-card__footer">
                             <div class="student-card__progress">
@@ -46,28 +81,45 @@ async function initStudentLogic(userData) {
                     </div>
                 `
     }).join('')
+}
 
+function bindCloseModal(modalContainer) {
+    const modalOverlay = document.querySelector('.modal-overlay');
 
-    studentsGrid?.addEventListener('click', (event) => {
-        const clickedBtn = event.target.closest('.details-btn');
-        if (!clickedBtn) return;
+    modalOverlay?.addEventListener('click', (evt) => {
+        if (evt.target === modalOverlay || evt.target.closest('.close-modal-btn')) {
+            modalContainer.innerHTML = '';
+        }
+    });
+}
 
+function bindGridEvents (studentsGrid) {
+    studentsGrid.addEventListener('click', (event) => {
         const modalContainer = document.getElementById('modal-container');
-        if (!modalContainer) {
-            console.error("Ошибка: Элемент #modal-container не найден на странице.");
+        if (!modalContainer) return;
+
+        // Клик по глазику (детали ученика)
+        const detailsBtn = event.target.closest('.details-btn');
+        if (detailsBtn) {
+            const studentId = detailsBtn.dataset.id;
+            const currentStudentData = currentStudents.find(s => s.id === studentId);
+            if (currentStudentData) {
+                modalContainer.innerHTML = generateStudentDetails(currentStudentData);
+                bindCloseModal(modalContainer);
+            }
             return;
         }
 
-        const studentId = clickedBtn.dataset.id;
-        const currentStudentData = myStudentsList.find(student => student.id === studentId);
+        const hwBtn = event.target.closest('.js-hw-btn');
+            if (hwBtn) {
+                const studentId = hwBtn.dataset.studentId;
+                const studentHws = currentHomeworks.filter(hw => hw.studentId === studentId);
+                const currentStudent = currentStudents.find(s => s.id === studentId);
 
-        if (currentStudentData) {
-            modalContainer.innerHTML = generateStudentDetails(currentStudentData);
-
-            const closeModalBtn = document.querySelector('.close-modal-btn');
-            closeModalBtn?.addEventListener('click', () => {
-                modalContainer.innerHTML = '';
-            })
-        }
-    })
+                console.log('Открываем ДЗ для:', currentStudent.name, studentHws);
+                modalContainer.innerHTML = generateHomeworkModal(currentStudent, studentHws, currentUser.id);
+                bindCloseModal(modalContainer);
+                initHomeworkModalEvents(modalContainer, () => initStudentLogic());
+            }
+    });
 }

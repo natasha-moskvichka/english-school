@@ -15,93 +15,220 @@
       "password": "123"
     },
     {
-      "id": "st_01",
-      "email": "student@test.com",
-      "role": "student",
-      "name": "Олег",
-      "level": "B2 — Upper-Intermediate",
-      "teacherId": "tch_01",
-      "password": "123",
-      "isRead": false
+      "name": "Милана",
+      "email": "milana@teacher.com",
+      "password": "1234",
+      "role": "teacher",
+      "id": "pCI4LcjDwHw"
     },
     {
-      "id": "st_02",
-      "email": "student2@test.com",
-      "role": "student",
-      "name": "Марина",
-      "level": "B1 — Intermediate",
-      "teacherId": "tch_01",
-      "password": "123"
-    },
-    {
-      "name": "Victor",
-      "email": "victor_student@test.com",
+      "name": "Ekaterina",
+      "email": "ekaterina@student.com",
       "password": "123",
-      "level": "A1",
-      "teacherId": "tch_01",
+      "level": "B2",
+      "teacherId": "pCI4LcjDwHw",
+      "defaultLessonTypeId": "General",
+      "remainderLessons": 15,
       "role": "student",
-      "countLessons": 0,
-      "remainderLessons": 8,
+      "countLessons": 9,
       "homeworkStatus": "Нет заданий",
-      "id": "nP3xaXtj6sg"
+      "id": "JtHO3SGbDuc"
     },
     {
-      "name": "Anjelika",
-      "email": "anjelika_student@test.com",
+      "name": "Sergey",
+      "email": "sergey@student.com",
+      "password": "123",
+      "level": "A2",
+      "teacherId": "pCI4LcjDwHw",
+      "defaultLessonTypeId": "General",
+      "remainderLessons": 0,
+      "role": "student",
+      "countLessons": 8,
+      "homeworkStatus": "Нет заданий",
+      "id": "4wvf7QNFQA8"
+    },
+    {
+      "name": "Irina",
+      "email": "irina@student.com",
       "password": "123",
       "level": "B2",
       "teacherId": "tch_01",
+      "defaultLessonTypeId": "Ielts",
+      "remainderLessons": 7,
       "role": "student",
-      "countLessons": 0,
-      "remainderLessons": 8,
+      "countLessons": 9,
       "homeworkStatus": "Нет заданий",
-      "id": "TDvxT2f0PvY"
+      "id": "BQV2kEalppo"
     },
     {
-      "name": "test",
-      "email": "test_student@test.com",
+      "name": "Татьяна",
+      "email": "tatyana@teacher.com",
       "password": "123",
-      "level": "A1",
-      "teacherId": "tch_01",
+      "role": "teacher",
+      "id": "Hviq5kVhdnE"
+    },
+    {
+      "name": "Anna",
+      "email": "anna@student.com",
+      "password": "123",
+      "level": "B1",
+      "teacherId": "Hviq5kVhdnE",
+      "defaultLessonTypeId": "General",
+      "remainderLessons": "12",
       "role": "student",
-      "countLessons": 0,
-      "remainderLessons": 8,
+      "countLessons": 8,
       "homeworkStatus": "Нет заданий",
-      "id": "mr7DAClMreo"
+      "id": "GuYhNPwT35E"
     }
   ],
   "lessons": [
     {
-      "id": "les_01",
-      "subject": "Starter: First Steps in English",
-      "type": "general",
-      "startDate": "2026-10-10T14:00:00",
-      "durationMinutes": 60,
-      "studentId": "st_01",
-      "teacherId": "tch_01",
-      "password": "123"
+      "studentId": "all",
+      "type": "speakingClub",
+      "meetingLink": "",
+      "startDate": "2026-12-04T06:00:00.000Z",
+      "teacherId": "",
+      "title": "Speaking Club",
+      "status": "scheduled",
+      "id": "59hL1Vfei1I"
     },
     {
-      "id": "les_02",
-      "subject": "Speaking Club: Career & Success",
-      "type": "speaking-club",
-      "startDate": "2026-10-17T11:00:00",
-      "durationMinutes": 90,
-      "studentId": null,
+      "studentId": "BQV2kEalppo",
+      "type": "general",
+      "meetingLink": "",
+      "startDate": "2026-12-04T08:00:00.000Z",
       "teacherId": "tch_01",
-      "password": "123"
+      "title": "Irina",
+      "status": "completed",
+      "id": "sj1zbJRR3TM"
+    },
+    {
+      "studentId": "4wvf7QNFQA8",
+      "type": "general",
+      "meetingLink": "",
+      "startDate": "2026-12-05T09:00:00.000Z",
+      "teacherId": "pCI4LcjDwHw",
+      "title": "Sergey",
+      "status": "completed",
+      "id": "3-hIBTAkXNc"
+    },
+    {
+      "studentId": "GuYhNPwT35E",
+      "type": "ielts",
+      "meetingLink": "",
+      "startDate": "2026-12-05T11:00:00.000Z",
+      "teacherId": "Hviq5kVhdnE",
+      "title": "Anna",
+      "status": "scheduled",
+      "id": "bImroNTodbU"
+    },
+    {
+      "studentId": "JtHO3SGbDuc",
+      "type": "general",
+      "meetingLink": "",
+      "startDate": "2026-12-02T07:00:00.000Z",
+      "teacherId": "pCI4LcjDwHw",
+      "title": "Ekaterina",
+      "id": "TCsZ6IjBeq0",
+      "status": "completed",
+      "priceStudent": "1500",
+      "teacherRate": "900"
     }
   ],
   "homeworks": [
     {
       "id": "hw_01",
-      "lessonId": "les_01",
-      "studentId": "st_01",
-      "title": "Unit 5: Present Perfect vs Past Simple Exercises",
-      "status": "in_progress",
+      "lessonId": "2yAicRp3fwE",
+      "teacherId": "tch_01",
+      "studentId": "BQV2kEalppo",
+      "title": "Unit 5: Present Perfect vs Past Simple",
+      "description": "Выполни упражнения 1-3 по ссылке и напиши 5 предложений о своем опыте.",
+      "taskLink": "https://wordwall.net",
+      "status": "assigned",
       "studentAnswer": "",
       "teacherComment": "",
-      "password": "123"
+      "createdAt": "2026-11-18T12:00:00.000Z"
+    },
+    {
+      "title": "listening",
+      "description": "repeat audio",
+      "taskLink": "",
+      "status": "assigned",
+      "studentId": "4wvf7QNFQA8",
+      "teacherId": "pCI4LcjDwHw",
+      "createAt": "2026-11-19T08:18:23.653Z",
+      "id": "hDCAZg8jJcI"
+    },
+    {
+      "title": "повторить условные предложения",
+      "description": "прорешать тест",
+      "taskLink": "https://test-english.com/",
+      "status": "submitted",
+      "studentId": "GuYhNPwT35E",
+      "teacherId": "GuYhNPwT35E",
+      "createAt": "2026-11-19T08:56:02.660Z",
+      "id": "eKa4r6CEAb4",
+      "studentAnswer": "jr"
+    },
+    {
+      "title": " there are\\is",
+      "description": "повторить there are\\is",
+      "taskLink": "https://test-english.com/",
+      "status": "completed",
+      "studentId": "GuYhNPwT35E",
+      "teacherId": "Hviq5kVhdnE",
+      "createdAt": "2026-11-19T09:05:28.926Z",
+      "id": "ZBIzj1sIQbA",
+      "studentAnswer": "готово",
+      "teacherComment": ""
+    },
+    {
+      "title": "тема - страхи\\сомнения",
+      "description": "повторить вокабуляр стр 56",
+      "taskLink": "",
+      "status": "completed",
+      "studentId": "GuYhNPwT35E",
+      "teacherId": "Hviq5kVhdnE",
+      "createdAt": "2026-11-19T09:21:31.965Z",
+      "id": "JaNXeIu3HMA",
+      "studentAnswer": "карточки прорешала",
+      "teacherComment": "+ на уроке повторим бегло"
+    },
+    {
+      "title": "topic sleep",
+      "description": "repeat new words",
+      "taskLink": "",
+      "status": "completed",
+      "studentId": "GuYhNPwT35E",
+      "teacherId": "Hviq5kVhdnE",
+      "createdAt": "2026-12-02T07:30:42.836Z",
+      "id": "i6iOuXBT9Co",
+      "studentAnswer": "duvet",
+      "teacherComment": "please, write a synonym"
+    },
+    {
+      "title": "perfect present",
+      "description": "write 6 sentenses perfect present",
+      "taskLink": "",
+      "status": "completed",
+      "studentId": "GuYhNPwT35E",
+      "teacherId": "Hviq5kVhdnE",
+      "createdAt": "2026-12-02T08:35:47.931Z",
+      "id": "tL5FplF2l4g",
+      "studentAnswer": "1. had\n2. have\n3. done",
+      "teacherComment": "дописать еще три предложения"
+    },
+    {
+      "title": "repeating all tenses",
+      "description": "write 6 sentences about your weekend",
+      "taskLink": "",
+      "status": "submitted",
+      "studentId": "GuYhNPwT35E",
+      "teacherId": "Hviq5kVhdnE",
+      "createdAt": "2026-12-02T08:47:21.206Z",
+      "id": "E1_v-Q6UYFA",
+      "studentAnswer": "1.grgr\n2.rere\n3. rtrtr\n4.tyty\n5.uyuyuyuy\n6.gghghgh",
+      "teacherComment": "допиши еще 2 предложения"
     }
   ],
   "messages": [

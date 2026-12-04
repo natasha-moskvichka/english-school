@@ -1,0 +1,229 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  //height: 75vh;
+  height: 100dvh;
+  min-height: 0;
+  max-width: 100%;
+  min-width: 0;
+
+  // Общий контейнер для списка учеников и окна переписки
+  &__layout {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  // Левая колонка: список студентов (появляется только у учителя)
+  .students-list__chat {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 12px;
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    padding: 20px 0;
+
+    // Кнопки выбора ученика внутри списка
+    .btn-student {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      background-color: transparent;
+      color: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: rgba(184, 184, 184, 0.15);
+      }
+
+      // Класс для активного выбранного ученика
+      &.active {
+        background-color: var(--color-accent);
+        color: var(--text-main);
+        font-weight: 600;
+      }
+    }
+
+  }
+
+  // Правая колонка: обёртка для переписки и формы ввода
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(184, 184, 184, 0.06);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+
+  // Само окно с историей сообщений
+  &__window {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  // Нижняя панель с инпутом и кнопкой
+  &__controls {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    background-color: rgba(184, 184, 184, 0.08);
+    border-top: 1px solid rgba(184, 184, 184, 0.2);
+  }
+
+  &__input {
+    flex: 1;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background-color: transparent;
+    color: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+    min-width: 0;
+
+    &:focus {
+      border-color: var(--color-accent);
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+  }
+
+  &__send-btn {
+    border-radius: 20px;
+    background-color: var(--accent-primary);
+    color: var(--color-text-on-accent);
+  }
+
+  @media (max-width: 768px) {
+    .chat {
+      height: calc(100dvh - 140px);
+      min-height: 380px;
+
+
+      &__layout {
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .students-list__chat {
+        width: 100%;
+        max-width: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding-right: 0;
+        padding-bottom: 10px;
+        border-right: none;
+        border-bottom: 1px solid rgba(184, 184, 184, 0.25);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        .btn-student {
+          width: auto;
+          flex: 0 0 auto;
+          white-space: nowrap;
+          padding: 8px 16px;
+          border-radius: 20px;
+          background-color: rgba(184, 184, 184, 0.12);
+          font-size: 13px;
+
+          // Поправляем позицию красного кружка на компактной таблетке
+          &.has-unread::after {
+            top: 4px;
+            right: 4px;
+            transform: none;
+            width: 7px;
+            height: 7px;
+          }
+        }
+      }
+
+      &__window {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      &__controls {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      &__input {
+        padding: 8px 14px;
+        // Важный UX-трюк для iPhone: шрифт не меньше 16px,
+        // иначе Safari принудительно приблизит экран при клике на инпут
+        font-size: 16px;
+      }
+
+      &__send-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+.chat__msg {
+  max-width: 80%;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  position: relative;
+}
+
+.chat__msg p {
+  margin: 0 0 4px 0;
+}
+
+.chat__time {
+  font-size: 10px;
+  color: var(--color-text-second);
+  display: block;
+  text-align: right;
+}
+
+.chat__msg--incoming {
+  background: var(--color-disabled);
+  align-self: flex-start;
+  border-top-left-radius: 0;
+}
+
+.chat__msg--own {
+  background: #fff9d6;
+  align-self: flex-end;
+  border-top-right-radius: 0;
+  color: var(--color-text-on-accent);
+}
+
+.chat__empty-notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.chat__input-zone {
+  display: flex;
+  gap: 8px;
+}

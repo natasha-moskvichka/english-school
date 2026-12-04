@@ -1,46 +1,73 @@
 import { TABS_CONFIG } from "./tabsConfig.js";
+import {toggleTheme} from "./theme.js";
 
-export function renderDashboardLayout (userData) {
-   const roleTabs = TABS_CONFIG[userData.role] || [];
+export function renderDashboardLayout(userData) {
+    setTimeout(() => initLayoutEvents(), 0);
+    const roleTabs = TABS_CONFIG[userData.role] || [];
 
-   const tabsHTML = roleTabs.map((tab, index) => `
-   <a href="#" 
-   class="nav-item ${index === 0 ? 'active' : ''}"
-   data-module="${tab.id}">${tab.label}</a>
-   `).join('');
+    const tabsHTML = roleTabs.map((tab, index) => `
+        <a href="#" 
+           class="nav-item ${index === 0 ? 'active' : ''}" 
+           data-module="${tab.id}">
+           ${tab.icon ? `<span class="nav-item__icon">${tab.icon}</span>` : ''}
+           <span class="nav-item__label">${tab.label}</span>
+        </a>
+    `).join('');
 
-   let subTitleText = '';
-   let level = '';
-   if (userData.role === 'student') {
-       subTitleText = 'student';
-       level = userData.level;
-   } else if (userData.role === 'teacher') {
-       subTitleText = 'teacher'
-   } else if (userData.role === 'admin') {
-       subTitleText = 'admin'
-   }
+    const roleLabels = {
+        student: `Студент • ${userData.level || 'A1'}`,
+        teacher: 'Преподаватель',
+        admin: 'Администратор'
+    };
 
     return `
-        <div class="app-container" style="border: 2px solid darkmagenta">
+    <div class="app-container">
         <aside class="sidebar">
-            <div class="dashboard__user">
-                <div class="dashboard__avatar" style="background-color: var(--color-green);">
-                    ${userData.name.charAt(0).toUpperCase()}
+            <!-- Блок профиля сверху -->
+            <div class="sidebar__header">
+                <div class="user-card">
+                    <div class="user-card__avatar">
+                        ${userData.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="user-card__info">
+                        <h3 class="user-card__name" title="${userData.name}">${userData.name}</h3>
+                        <span class="user-card__badge">${roleLabels[userData.role] || ''}</span>
+                    </div>
                 </div>
-                <div class="dashboard__welcome">
-                    <span>Welcome back,</span>
-                    <h3>${userData.name}</h3>
-                </div>
-               <p class="student-level">Role: ${subTitleText}  ${level}</p>
+                ${userData.role === 'student' && userData.teacherName ? `
+                    <div class="teacher-pill">
+                        <span class="teacher-pill__label">Преподаватель:</span>
+                        <span class="teacher-pill__name">${userData.teacherName}</span>
+                    </div>
+                ` : ''}
             </div>
             
-            <nav class="sidebar__nav">${tabsHTML}</nav>
+            <!-- Навигация -->
+            <nav class="sidebar__nav">
+                <span class="sidebar__section-title">Меню</span>
+                ${tabsHTML}
+            </nav>
             
-            <button class="logout-btn">Выйти</button>
+            <!-- Нижняя панель действий -->
+            <div class="sidebar__footer">
+                <button class="btn " id="themeToggle" type="button">
+                     <svg width="24" height="24"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
+                </button>
+                <button class="btn btn--outline btn--logout logout-btn" type="button">
+                    <span>Выйти</span>
+                </button>
+            </div>
         </aside>
+        
         <main class="main-content"></main>
         <div id="modal-container"></div>
-</div>
-</div>
-    `
+    </div>
+    `;
 }
+
+async function initLayoutEvents () {
+    const themeToggle = document.getElementById('themeToggle');
+
+    themeToggle.addEventListener('click', () => toggleTheme());
+}
+

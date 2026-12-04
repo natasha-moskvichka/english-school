@@ -1,0 +1,337 @@
+.hw-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  h4 {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .empty-text {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    text-align: center;
+    padding: 20px;
+    background-color: var(--color-bg-secondary);
+    border-radius: 12px;
+    border: 1px dashed var(--color-border);
+  }
+}
+
+.hw-item {
+  background-color: var(--bg-card, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  // Цветовая индикация левого края в зависимости от статуса
+  &--submitted {
+    border-left-color: #f59e0b; // Оранжевый — ждет проверки
+  }
+
+  &--completed {
+    border-left-color: #10b981; // Зеленый — принято
+  }
+
+  &--revision {
+    border-left-color: #ef4444; // Красный — на доработке
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    strong {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-sched-burgundy);
+  }
+
+  a {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 4px 10px;
+    background-color: rgba(79, 70, 229, 0.08);
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(79, 70, 229, 0.15);
+    }
+  }
+}
+
+.hw-review-box {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    background-color: #f9fafb;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #1f2937;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border, #d1d5db);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+  }
+
+  // Наследуем эстетику твоей .btn-submit, но делаем кнопку чуть компактнее и зеленой
+  .js-accept-hw {
+    align-self: flex-start;
+    background-color: #10b981;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s ease, filter 0.2s ease;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+}
+
+.hw-completed-box {
+  margin-top: 4px;
+  padding: 10px 12px;
+  background-color: #f0fdf4;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: #166534;
+  }
+}
+
+.student-hw-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.hw-card {
+  background-color: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-top: 4px solid var(--accent-primary);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  // Цвета верхней полоски по статусам
+  &--assigned {
+    border-top-color: #3730a3; // Синий — задано новое
+  }
+
+  &--submitted {
+    border-top-color: #f59e0b; // Оранжевый — на проверке
+  }
+
+  &--completed {
+    border-top-color: #10b981; // Зеленый — проверено
+  }
+
+  &--revision {
+    border-top-color: #ef4444; // Красный — на доработке
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: #e0e7ff;
+    color: #3730a3;
+
+    .hw-card--submitted & {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .hw-card--completed & {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .hw-card--revision & {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-sched-burgundy);
+  }
+
+  &__link {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 6px 12px;
+    background-color: rgba(79, 70, 229, 0.08);
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(79, 70, 229, 0.15);
+    }
+  }
+
+  // Блок с формой ответа (Вариант 1)
+  &__answer-form {
+    margin-top: auto; // Прижимает форму к низу карточки, если карточки разной высоты
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border, #e5e7eb);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px;
+    border: 1px solid var(--color-border, #d1d5db);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+  }
+
+  // Блок с отправленным ответом (Вариант 2)
+  &__submitted-info {
+    margin-top: auto;
+    padding: 12px;
+    background-color: #fffbeb;
+    border-radius: 10px;
+    border: 1px solid #fde68a;
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #92400e;
+    }
+  }
+
+  // Блок с результатом и комментарием учителя (Вариант 3)
+  &__result {
+    margin-top: auto;
+    padding: 12px;
+    background-color: #f0fdf4;
+    border-radius: 10px;
+    border: 1px solid #bbf7d0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #166534;
+    }
+  }
+
+  &__feedback {
+    padding-top: 8px;
+    border-top: 1px dashed #86efac;
+  }
+}

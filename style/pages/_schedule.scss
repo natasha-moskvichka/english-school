@@ -1,0 +1,220 @@
+.container {
+  padding: 20px;
+}
+
+.schedule__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.schedule__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  @media (max-width: 768px) {
+    align-items: flex-start;
+  }
+}
+
+.schedule__select,
+.student__select,
+.type__select {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  font-size: 14px;
+}
+
+.schedule__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+
+.schedule__nav-btn {
+  border: none;
+  background: var(--bg-main);
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--text-secondary);
+}
+
+.schedule__week-label {
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 130px;
+  text-align: center;
+}
+
+.calendar-wrapper {
+  overflow-x: auto;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: 53px repeat(7, minmax(48px, 1fr));
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.calendar-corner,
+.calendar-day-header {
+  padding: 10px 6px;
+  text-align: center;
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  font-size: 13px;
+}
+
+.calendar-day-header--today {
+  color: var(--color-accent);
+}
+
+.calendar-time {
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-blue);
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+}
+
+.calendar-cell {
+  min-height: 62px;
+  padding: 4px;
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.15s;
+}
+
+.calendar-cell:hover {
+  background: var(--color-disabled);
+  cursor: pointer;
+}
+
+.lesson-card {
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #1e293b;
+  background: #e0f2fe;
+  border-left: 3px solid #0284c7;
+}
+
+.lesson-card--ielts {
+  background: #fef3c7;
+  border-left-color: #d97706;
+}
+
+.lesson-card--speakingClub,
+.lesson-card--speaking {
+  background: #dcfce7;
+  border-left-color: #16a34a;
+}
+
+.lesson-card__title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-card__meta {
+  font-size: 11px;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-card__link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0369a1;
+  text-decoration: none;
+}
+
+dialog {
+  border: none;
+  border-radius: 12px;
+  padding: 24px;
+  margin: auto;
+  inset: 0;
+  background-color: var(--bg-card);
+  box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: transparent;
+    color: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: var(--color-accent);
+    }
+
+    &::placeholder {
+      color: var(--color-text-second);
+    }
+  }
+
+  // Выпадающие списки: задаём фон для опций, чтобы текст не сливался в тёмной теме
+  select {
+    cursor: pointer;
+
+    background-color: var(--bg-card);
+    color: var(--text-main);
+  }
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding-top: 65px;
+  }
+
+  .schedule__header {
+    margin-top: 200px;
+
+  }
+
+  .dashboard__section-title {
+    margin-bottom: 0;
+  }
+}

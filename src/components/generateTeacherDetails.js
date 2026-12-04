@@ -19,6 +19,12 @@ export function generateTeacherDetails() {
             <select name="" id="teacher-select" required>
                 <option value="">Выберите преподавателя...</option>
             </select>
+            
+            <select name="" id="lesson-type-select">
+                <option value="General">General</option>
+                <option value="Ielts">IELTS</option>
+                <option value="Speaking Club">Speaking Club</option>
+            </select>
     
             <button type="submit">Добавить ученика</button>
         </form>
@@ -78,7 +84,7 @@ async function initTeacherLogic() {
         })
 
         if (!response.ok) {
-            console.log('Данный не дабовились!');
+            console.log('Данные не добавились!');
             return;
         }
         form.reset();

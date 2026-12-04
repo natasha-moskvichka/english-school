@@ -1,0 +1,21 @@
+@use "base/variables.scss";
+@use "base/reset.scss";
+
+@use "components/buttons.scss";
+@use "components/badges.scss";
+@use "components/forms.scss";
+@use "components/modal.scss";
+
+@use "layout/header.scss";
+@use "layout/sidebar.scss";
+
+@use "pages/admin.scss";
+@use "pages/chat.scss";
+@use "pages/auth.scss";
+@use "pages/homework.scss";
+@use "pages/schedule.scss";
+@use "pages/vocabulary.scss";
+@use "pages/teacher.scss";
+@use "pages/student.scss";
+@use "pages/finance.scss";
+

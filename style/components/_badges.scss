@@ -1,0 +1,80 @@
+.badge,
+.hw-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.badge--neutral {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.badge--info,
+.hw-item--assigned .hw-badge,
+.hw-card--assigned .hw-card__badge {
+  background-color: var(--bg-info);
+  color: var(--color-info);
+}
+
+.badge--warning,
+.hw-item--submitted .hw-badge,
+.hw-card--submitted .hw-card__badge {
+  background-color: var(--bg-warning);
+  color: var(--color-warning);
+}
+
+.badge--success,
+.hw-item--completed .hw-badge,
+.hw-card--completed .hw-card__badge {
+  background-color: var(--bg-success);
+  color: var(--color-success);
+}
+
+.badge--danger,
+.hw-item--revision .hw-badge,
+.hw-card--revision .hw-card__badge {
+  background-color: var(--bg-error);
+  color: var(--color-error);
+}
+
+
+.badge-status {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+
+  // Статус уроков / баланса
+  &--lessons {
+    color: var(--text-main);
+    background-color: var(--color-disabled);
+  }
+
+  // Состояния домашней работы
+  &--hw-in-progress {
+    color: var(--text-secondary);
+    background-color: var(--border-color);
+  }
+
+  &--hw-submitted {
+    color: var(--color-error);
+    background-color: var(--bg-error);
+  }
+
+  &--hw-checked {
+    color: var(--color-success);
+    background-color: var(--bg-success);
+  }
+}
