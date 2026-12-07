@@ -13,10 +13,12 @@
   white-space: nowrap;
   transition: background-color 0.2s ease, transform 0.1s ease, filter 0.2s ease;
 
-    &:active { transform: scale(0.98);
-    }
+  &:active {
+    transform: scale(0.98);
+  }
 
-  &:disabled {
+  &:disabled,
+  &[disabled] {
     opacity: 0.5;
     cursor: not-allowed;
     pointer-events: none;
@@ -84,7 +86,7 @@
   }
 }
 
-.btn__primary {
+.btn--primary {
   background-color: var(--accent-primary);
   color: var(--color-text-on-accent);
 

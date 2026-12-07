@@ -8,6 +8,7 @@ import {generateTeacherDetails} from "./generateTeacherDetails.js";
 import {renderAllStudents} from "./renderAllStudents.js";
 import {renderAllTeachers} from "./renderAllTeachers.js";
 import {renderAdminFinance} from "./adminFinance.js";
+import {renderStudentDashboard} from "./studentDashboard.js";
 
 const SCREEN_MAP = {
     /*'student-home': renderStudentHome,*/
@@ -19,7 +20,8 @@ const SCREEN_MAP = {
     'allTeachers': renderAllTeachers,
   /*  'allTeachers': generateTeacherDetails,*/
     'allStudents': renderAllStudents,
-    finance: renderAdminFinance
+    'finance': renderAdminFinance,
+    'schedule-student': renderStudentDashboard
 }
 
 export function dashboardController (userData) {

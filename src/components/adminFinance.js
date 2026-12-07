@@ -76,7 +76,7 @@ async function initFinanceLogic() {
         }).join('');
 
             tableContainer.innerHTML = `
-        <h5 class="dashboard__section-title" style="margin-bottom: 12px; font-size: 16px;">Выплаты преподавателям</h5>
+        <h5 class="dashboard__section-title">Выплаты преподавателям</h5>
         <div class="data-table">
             <div class="data-table__header" style="grid-template-columns: 2fr 1fr 1fr;">
                 <div>Преподаватель</div>

@@ -190,7 +190,6 @@ dialog {
     }
   }
 
-  // Выпадающие списки: задаём фон для опций, чтобы текст не сливался в тёмной теме
   select {
     cursor: pointer;
 
@@ -206,7 +205,7 @@ dialog::backdrop {
 
 @media (max-width: 768px) {
   .container {
-    padding-top: 65px;
+    //padding-top: 65px;
   }
 
   .schedule__header {
@@ -218,3 +217,115 @@ dialog::backdrop {
     margin-bottom: 0;
   }
 }
+
+/*Стили для расписания у студента*/
+.student-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 680px;
+}
+
+.balance-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+
+  &[data-low-balance="true"] {
+    border-color: var(--color-warning);
+    background-color: var(--bg-warning);
+  }
+
+  &__count {
+    display: block;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--text-main);
+  }
+
+  &__hint {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-align: right;
+    max-width: 160px;
+  }
+}
+
+.next-lesson-card {
+  padding: 20px;
+  border-radius: 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--accent-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+
+  &__badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: var(--accent-primary);
+    color: var(--text-secondary);
+  }
+
+}
+
+.lessons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+
+  &__date {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    color: var(--accent-primary);
+    min-width: 135px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border-color);
+    padding-right: 14px;
+  }
+
+  &__day {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  &__hours {
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      font-size: 12px;
+    }
+  }
+
+  &__teacher {
+    color: var(--text-secondary);
+  }
+}
+

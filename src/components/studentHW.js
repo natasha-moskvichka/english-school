@@ -13,7 +13,7 @@ export function studentHW(userData) {
     return `
 <div class="container">
     <h4 class="dashboard__section-title">Мои домашние задания</h4>
-    <div class="student-hw-list">
+    <div class="student-hw-list"></div>
 </div>
    `
 }
@@ -40,7 +40,7 @@ async function initHomeworkLogic(userData) {
         let bodyHtml = '';
 
         if (allHomework.status === 'assigned') {
-            homeworkStatusClass = allHomework.status === 'revision' ? 'hw-card--revision' : 'hw-card--assigned';
+            homeworkStatusClass = allHomework.status === 'hw-card--assigned';
             bodyHtml = `
                     <form>
                     <!-- Форма ответа ученика -->

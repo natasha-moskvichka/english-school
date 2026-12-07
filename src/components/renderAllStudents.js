@@ -4,7 +4,7 @@ export function renderAllStudents() {
     <div class="container">
         <div class="dashboard__section-header">
             <h4 class="dashboard__section-title">Все студенты</h4>
-           <button type="button" id="openStudentModalBtn" class="btn btn__primary btn__add-yellow">Добавить студента</button>
+           <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow">Добавить студента</button>
         </div>
         <div class="data-table">
         <div class="data-table__header">
@@ -44,7 +44,7 @@ export function renderAllStudents() {
                 
                 <input type="number" name="remainderLessons" value="8" placeholder="Кол-во уроков">
             <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
-            <button type="submit" class="btn btn__primary btn__add-yellow">Сохранить студента</button>
+            <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить студента</button>
         </form>
     </dialog>
     </div>

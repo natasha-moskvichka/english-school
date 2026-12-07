@@ -4,7 +4,7 @@ export function renderAllTeachers () {
 <div class="container">
     <div class="dashboard__section-header">
         <h4 class="dashboard__section-title">Все преподаватели</h4>
-        <button type="button" id="openTeacherModalBtn" class="btn btn__primary btn__add-yellow">Добавить преподавателя</button>
+        <button type="button" id="openTeacherModalBtn" class="btn btn--primary btn__add-yellow">Добавить преподавателя</button>
     </div>
     <div class="data-table">
         <div class="data-table__header">
@@ -20,7 +20,7 @@ export function renderAllTeachers () {
         <input type="email" name="email" placeholder="Email">
         <input type="text" name="password" placeholder="Пароль">
         <button type="button" id="closeTeacherModalBtn" class="btn btn--logout">Отменить</button>
-        <button type="submit" class="btn btn__primary btn__add-yellow">Сохранить преподавателя</button>
+        <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить преподавателя</button>
     </form>
 </dialog>
 </div>
