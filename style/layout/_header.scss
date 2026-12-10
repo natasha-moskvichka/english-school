@@ -11,6 +11,7 @@
     flex-direction: column;
     justify-content: flex-start;
     min-height: 100dvh;
+    overflow-y: hidden;
   }
 
   &__header {
@@ -54,7 +55,6 @@
   margin-bottom: 16px;
 
   @media (max-width: 786px) {
-    text-align: center;
     padding-bottom: 16px;
   }
 }

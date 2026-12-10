@@ -28,9 +28,9 @@
       "level": "B2",
       "teacherId": "pCI4LcjDwHw",
       "defaultLessonTypeId": "General",
-      "remainderLessons": 4,
+      "remainderLessons": 0,
       "role": "student",
-      "countLessons": 11,
+      "countLessons": 15,
       "homeworkStatus": "Нет заданий",
       "id": "JtHO3SGbDuc"
     },
@@ -79,6 +79,26 @@
       "countLessons": 8,
       "homeworkStatus": "Нет заданий",
       "id": "GuYhNPwT35E"
+    },
+    {
+      "name": "Валентина",
+      "email": "valentina@teacher.com",
+      "password": "123",
+      "role": "teacher",
+      "id": "iVIJnakPHk0"
+    },
+    {
+      "name": "",
+      "email": "",
+      "password": "",
+      "level": "A1",
+      "teacherId": "",
+      "defaultLessonTypeId": "General",
+      "remainderLessons": "8",
+      "role": "student",
+      "countLessons": 8,
+      "homeworkStatus": "Нет заданий",
+      "id": "ucVscmFbcBM"
     }
   ],
   "lessons": [
@@ -147,18 +167,6 @@
       "teacherRate": "900"
     },
     {
-      "studentId": "GuYhNPwT35E",
-      "type": "general",
-      "meetingLink": "",
-      "startDate": "2026-12-10T07:00:00.000Z",
-      "teacherId": "Hviq5kVhdnE",
-      "title": "Anna",
-      "id": "8a6iNZVBkhE",
-      "status": "scheduled",
-      "priceStudent": "1500",
-      "teacherRate": "900"
-    },
-    {
       "studentId": "JtHO3SGbDuc",
       "type": "general",
       "meetingLink": "",
@@ -190,7 +198,7 @@
       "teacherId": "pCI4LcjDwHw",
       "title": "Ekaterina",
       "id": "IquC3QqV4uI",
-      "status": "scheduled",
+      "status": "completed",
       "priceStudent": "1500",
       "teacherRate": "900"
     },
@@ -238,6 +246,18 @@
       "teacherId": "",
       "title": "Speaking Club",
       "id": "ZUfgeESvvKs",
+      "status": "scheduled",
+      "priceStudent": "1500",
+      "teacherRate": "900"
+    },
+    {
+      "studentId": "4wvf7QNFQA8",
+      "type": "general",
+      "meetingLink": "",
+      "startDate": "2026-12-11T07:00:00.000Z",
+      "teacherId": "pCI4LcjDwHw",
+      "title": "Sergey",
+      "id": "s3-yZjoLIU8",
       "status": "scheduled",
       "priceStudent": "1500",
       "teacherRate": "900"

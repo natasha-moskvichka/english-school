@@ -3,6 +3,7 @@
   --bg-main: #fbfaf7;
   --bg-card: #ffffff;
   --bg-subtle: #f2efe9;
+  --header-bg: rgba(255, 255, 255, 0.82);
 
   /*Текст и границы*/
   --text-main: #2d312e;
@@ -10,11 +11,14 @@
   --text-secondary: #5a625d;
   --text-muted: #8c918d;
   --border-color: #e6e3dc;
+  --header-border: rgba(0, 0, 0, 0.08);
 
   /*Брендовые акценты*/
   --accent-primary: #f9dc4a;
-  --color-text-on-accent:#1e1e1c;
+  --color-text-on-accent: #1e1e1c;
   --color-sched-burgundy: #6e2832;
+  --accent-secondary: #fef9c3;
+  --color-secondary-on-accent: #854d0e;
 
   /*Палитра для для статусов, уроков и бейджей*/
   --bg-success: #eaf7ef;
@@ -40,6 +44,7 @@
   --bg-main: #181a19;
   --bg-card: #222523;
   --bg-subtle: #2a2e2b;
+  --header-bg: rgba(18, 18, 18, 0.78);
 
   /*Текст и границы*/
   --text-main: #f3f2ee;
@@ -47,11 +52,14 @@
   --text-secondary: #a1a6a2;
   --text-muted: #6e7370;
   --border-color: #3a3f3c;
+  --header-border: rgba(255, 255, 255, 0.08);
 
   /*Брендовые акценты*/
   --accent-primary: #f9dc4a;
   --color-text-on-accent: #1e1e1c;
   --color-sched-burgundy: #e06c75;
+  --accent-secondary: #fef08a;
+  --color-secondary-on-accent: #332208;
 
   /*Палитра для для статусов, уроков и бейджей*/
   --bg-success: rgba(74, 222, 128, 0.14);

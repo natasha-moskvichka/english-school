@@ -38,10 +38,10 @@ export function renderSchedule(userData) {
                     ${adminControls}
                     <div class="schedule__nav">
                         <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
-                         <svg width="20" height="20"><use href="./fonts/sprite.svg#arrow-left"></use></svg>
+                         <svg width="24" height="24"><use href="./fonts/sprite.svg#arrow-left"></use></svg>
 </button>
                         <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
-                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> <svg width="20" height="20"><use href="./fonts/sprite.svg#arrow-right"></use></svg></button>
+                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> <svg width="24" height="24"><use href="./fonts/sprite.svg#arrow-right"></use></svg></button>
                     </div>
                 </div>
             </div>

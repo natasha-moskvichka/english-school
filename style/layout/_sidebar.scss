@@ -174,7 +174,7 @@
   }
 
   .sidebar__header {
-    position: fixed;
+    position: sticky;
     top: 0;
     left: 0;
     width: 100%;
@@ -184,8 +184,12 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 16px;
-    background-color: var(--surface-card);
-    border-bottom: 1px solid var(--border-color);
+    //background-color: var(--surface-card);
+    //border-bottom: 1px solid var(--border-color);
+    background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--header-border);
   }
 
   .sidebar__footer,
@@ -271,16 +275,14 @@
       gap: 4px;
       padding: 6px 2px;
       border-radius: 10px;
-      min-width: 0; // Не дает длинному слову растягивать колонку
+      min-width: 0;
       font-size: 11px;
       line-height: 1.1;
       text-align: center;
 
       &.active {
-        //background-color: #1e2022;
-        //color: #facc15;
-        background-color: #fef9c3;
-        color: #854d0e;
+        background-color: var(--accent-secondary);
+        color: var(--color-secondary-on-accent);
         font-weight: 600;
       }
     }
@@ -314,16 +316,10 @@
   }
 
   .calendar-wrapper {
-    overflow-x: auto;
+    //overflow-x: auto;
   }
 
   .calendar-grid {
     min-width: 720px;
-  }
-
-  .sidebar__header {
-    border: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
   }
 }

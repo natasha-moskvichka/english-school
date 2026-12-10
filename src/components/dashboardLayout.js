@@ -58,7 +58,7 @@ export function renderDashboardLayout(userData) {
                 <button class="btn btn--transparent" id="themeToggle" type="button">
                      <svg width="20" height="20"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
                 </button>
-                <button class="btn btn--outline btn--logout logout-btn" type="button">
+                <button class="btn btn--logout logout-btn" type="button">
                     <svg width="20" height="20" ><use href="./fonts/sprite.svg#logout"></use></svg>
                 </button>
             </div>

@@ -15,7 +15,7 @@ export function renderAdminFinance() {
 
             <div class="finance-card">
                 <span class="finance-card__label">Выплаты учителям</span>
-                <strong class="finance-card__value finance-card__value--warning" id="statPayouts">0 ₽</strong>
+                <strong class="finance-card__value" id="statPayouts">0 ₽</strong>
             </div>
 
             <div class="finance-card finance-card--accent">
@@ -65,29 +65,42 @@ async function initFinanceLogic() {
             const rowsHtml = teachers.map(teacher => {
             const teacherLessons = completedLessons.filter(lesson => String(lesson.teacherId) === String(teacher.id));
             const teacherPayout = teacherLessons.reduce((sum, lesson) => sum + (Number(lesson.teacherRate) || 900), 0);
+            const initials = getInitials(teacher.name);
 
             return `
              <div class="data-table__row">
-                <div class="data-table__name">${teacher.name}</div>
-                <div>${teacherLessons.length} ур.</div>
-                <div><strong>${teacherPayout.toLocaleString('ru-RU')} ₽</strong></div>
+                 <div class="data-table__row--info">
+                     <div class="data-table__avatar">${initials}</div>
+                     <div class="data-table__name">${teacher.name}</div>
+                     <div class="data-table__subtext">${teacherLessons.length} ур.</div>
+                 </div>
+                 <div class="finance-card__value">${teacherPayout.toLocaleString('ru-RU')} ₽</div>
             </div>
             `
         }).join('');
 
             tableContainer.innerHTML = `
-        <h4 class="dashboard__section-title">Выплаты преподавателям</h4>
+        <h4 class="dashboard__section-title">Выплаты учителям</h4>
         <div class="data-table">
        
             <div class="data-table__header">
                 <div>Учитель</div>
-                <div>Проведено</div>
                 <div>К выплате</div>
+                 <div>Проведено</div>
             </div>
              <div class="data-table__content">
-            ${rowsHtml || '<div class="data-table__row">Нет данных по преподавателям</div>'}
+            ${rowsHtml || '<div class="data-table__row">Нет данных по учителям</div>'}
         </div>
         </div>
     `;
         }
+}
+
+function getInitials(name = '') {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || '')
+        .join('');
 }

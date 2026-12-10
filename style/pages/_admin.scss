@@ -12,7 +12,7 @@
   &__cell--format {
     display: block;
     font-size: 14px;
-    color: #374151;
+    color: red;
   }
 
   &__cell--balance,
@@ -28,6 +28,26 @@
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
   align-items: center;
   gap: 16px;
+}
+
+.data-table__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fef9c3;
+  color: #854d0e;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.data-table__row--info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .data-table__row--teacher {
@@ -67,15 +87,11 @@
   color: var(--text-secondary);
   padding: 12px 20px;
   display: grid;
-
-   div:last-child {
-     text-align: center;
-  }
 }
 
 /* Строки данных */
 .data-table__row {
-  border-bottom: 1px solid var(--border-color);
+  border: 1px solid var(--border-color);
   transition: background-color 0.15s ease;
   padding: 12px 20px;
   grid-template-areas: none;
@@ -238,6 +254,7 @@
     &__row--teacher {
       grid-template-columns: 1fr auto;
       padding: 14px 16px;
+      gap: 4px;
 
       .data-table__count-desktop {
         display: none;
@@ -266,18 +283,12 @@
       font-weight: 600;
       font-size: 16px;
       color: var(--text-main);
-      margin-bottom: 4px;
     }
 
     &__subtext {
       font-size: 13px;
       margin-top: 0;
     }
-    //
-    //&__cell--teacher,
-    //&__cell--format {
-    //  display: none;
-    //}
 
     &__cell--balance {
       grid-area: balance;

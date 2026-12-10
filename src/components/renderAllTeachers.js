@@ -33,6 +33,7 @@ export function renderAllTeachers () {
 
 async function initTeacherLogic () {
     const teachersTableBody = document.getElementById('teachersTableBody');
+    let editingTeacherId = null;
 
     const responseUsers = await fetch('http://localhost:3000/users');
     const responseJson = await responseUsers.json();
@@ -41,6 +42,19 @@ async function initTeacherLogic () {
     const students = responseJson.filter(user => user.role === 'student');
 
     teachersTableBody.addEventListener('click', async (evt) => {
+        const editTeacherBtn = evt.target.closest('.js-btn__edit');
+        if (editTeacherBtn) {
+            const teacherId = editTeacherBtn.dataset.id;
+            const teacherToEdit = teachers.find(teacher => teacher.id === teacherId);
+            editingTeacherId = teacherId;
+
+            formAddTeacher.elements.name.value = teacherToEdit.name || '';
+            formAddTeacher.elements.email.value = teacherToEdit.email || '';
+
+            addTeacherModal.showModal();
+            return;
+        }
+
         const deleteTeacherBtn = evt.target.closest('.js-btn__delete');
 
         if (!deleteTeacherBtn) return;

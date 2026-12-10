@@ -48,5 +48,34 @@ body {
 
   .main-content {
     width: 100%;
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 65px);
   }
 }
+
+  // Поддержка Chrome, Edge, Safari, Яндекс.Браузер
+  .main-content::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .main-content::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 10px;
+  }
+
+  .main-content::-webkit-scrollbar-thumb {
+    background-color: var(--accent-primary);
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+    transition: background-color 0.2s ease;
+
+    .main-content:hover {
+      background-color: var(--accent-secondary);
+    }
+  }
