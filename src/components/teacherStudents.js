@@ -33,7 +33,6 @@ async function initStudentLogic() {
     const [responseStudent, responseHomework] = await Promise.all([fetch(`http://localhost:3000/users?teacherId=${currentUser.id}`), fetch(`http://localhost:3000/homeworks?teacherId=${currentUser.id}`)])
     currentStudents = await responseStudent.json();
     currentHomeworks = await responseHomework.json();
-    console.log('Когда учитель нажимает на эту кнопку, этот файл «звонит» во второй файл (homeworkModal.js) и говорит: Открой окно для вот этого ученика, вот его старые домашки')
 
     studentsGrid.innerHTML = currentStudents.map(student => {
         const studentHomework = currentHomeworks.filter(homework => homework.studentId === student.id);
