@@ -281,11 +281,13 @@
       "title": "listening",
       "description": "repeat audio",
       "taskLink": "",
-      "status": "assigned",
+      "status": "completed",
       "studentId": "4wvf7QNFQA8",
       "teacherId": "pCI4LcjDwHw",
       "createAt": "2026-11-19T08:18:23.653Z",
-      "id": "hDCAZg8jJcI"
+      "id": "hDCAZg8jJcI",
+      "studentAnswer": "готово",
+      "teacherComment": ""
     },
     {
       "title": "повторить условные предложения",
@@ -350,13 +352,13 @@
       "title": "repeating all tenses",
       "description": "write 6 sentences about your weekend",
       "taskLink": "",
-      "status": "submitted",
+      "status": "completed",
       "studentId": "GuYhNPwT35E",
       "teacherId": "Hviq5kVhdnE",
       "createdAt": "2026-12-02T08:47:21.206Z",
       "id": "E1_v-Q6UYFA",
       "studentAnswer": "1.grgr\n2.rere\n3. rtrtr\n4.tyty\n5.uyuyuyuy\n6.gghghgh",
-      "teacherComment": "допиши еще 2 предложения"
+      "teacherComment": ""
     }
   ],
   "messages": [
