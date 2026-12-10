@@ -67,7 +67,7 @@ async function initFinanceLogic() {
             const teacherPayout = teacherLessons.reduce((sum, lesson) => sum + (Number(lesson.teacherRate) || 900), 0);
 
             return `
-             <div class="data-table__row" style="grid-template-columns: 2fr 1fr 1fr;">
+             <div class="data-table__row">
                 <div class="data-table__name">${teacher.name}</div>
                 <div>${teacherLessons.length} ур.</div>
                 <div><strong>${teacherPayout.toLocaleString('ru-RU')} ₽</strong></div>
@@ -76,14 +76,17 @@ async function initFinanceLogic() {
         }).join('');
 
             tableContainer.innerHTML = `
-        <h5 class="dashboard__section-title">Выплаты преподавателям</h5>
+        <h4 class="dashboard__section-title">Выплаты преподавателям</h4>
         <div class="data-table">
-            <div class="data-table__header" style="grid-template-columns: 2fr 1fr 1fr;">
-                <div>Преподаватель</div>
+       
+            <div class="data-table__header">
+                <div>Учитель</div>
                 <div>Проведено</div>
                 <div>К выплате</div>
             </div>
+             <div class="data-table__content">
             ${rowsHtml || '<div class="data-table__row">Нет данных по преподавателям</div>'}
+        </div>
         </div>
     `;
         }

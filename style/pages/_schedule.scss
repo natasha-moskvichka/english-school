@@ -1,5 +1,8 @@
 .container {
   padding: 20px;
+  gap: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .schedule__header {
@@ -61,6 +64,11 @@
   text-align: center;
 }
 
+.assigned-teacher__info {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
 .calendar-wrapper {
   overflow-x: auto;
 }
@@ -85,7 +93,7 @@
 }
 
 .calendar-day-header--today {
-  color: var(--color-accent);
+  color: var(--accent-primary);
 }
 
 .calendar-time {
@@ -182,7 +190,7 @@ dialog {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
     &:focus {
-      border-color: var(--color-accent);
+      border-color: var(--accent-primary);
     }
 
     &::placeholder {
@@ -208,13 +216,9 @@ dialog::backdrop {
     //padding-top: 65px;
   }
 
-  .schedule__header {
-    margin-top: 200px;
-
-  }
-
   .dashboard__section-title {
     margin-bottom: 0;
+    padding-bottom: 0;
   }
 }
 
@@ -329,3 +333,149 @@ dialog::backdrop {
   }
 }
 
+/**/
+// Прячем мобильный вид на десктопе
+.mobile-schedule {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding-bottom: 100px; // Отступ под нижний плавающий островок
+  }
+
+  // Прячем широкую сетку на мобилке
+  .calendar-wrapper {
+    display: none;
+  }
+
+  .mobile-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  // Чиним селекты и навигацию в шапке (чтобы не обрезались и не съезжали)
+  .schedule__controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .schedule__select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  .schedule__nav {
+    grid-column: 1 / -1; // Растягиваем переключатель недель на всю ширину
+    justify-content: space-between;
+  }
+
+  // Полоска из 7 дней недели
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 8px 0;
+    margin: 0 8px ;
+    border-radius: 14px;
+    position: relative;
+    background-color: transparent;
+
+    &::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background-color: var(--border-color);
+      bottom: -5px;
+    }
+
+    &__day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      //border: none;
+      border-radius: 10px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+
+      &.is-active {
+        background: var(--accent-primary);
+        color: var(--color-text-on-accent);
+        border-color: var(--accent-primary);
+      }
+    }
+
+    &__name {
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    &__num {
+      font-size: 14px;
+    }
+
+    &__dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+
+      &.has-lessons {
+        background: var(--color-info);
+      }
+    }
+
+    &__day.is-active &__dot.has-lessons {
+      background: var(--text-main);
+    }
+  }
+
+  // Вертикальный список уроков выбранного дня
+  .mobile-lessons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &__empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      border: 1px dashed var(--border-color);
+      font-size: 14px;
+      margin: 0 8px;
+    }
+  }
+
+  .mobile-lesson-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+
+    &__time {
+      width: 48px;
+      flex-shrink: 0;
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-blue);
+    }
+
+    &__card {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+  }
+}

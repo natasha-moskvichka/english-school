@@ -3,16 +3,20 @@ export function renderAllTeachers () {
     return `
 <div class="container">
     <div class="dashboard__section-header">
-        <h4 class="dashboard__section-title">Все преподаватели</h4>
-        <button type="button" id="openTeacherModalBtn" class="btn btn--primary btn__add-yellow">Добавить преподавателя</button>
+        <h4 class="dashboard__section-title">Все Учителя</h4>
+        <button type="button" id="openTeacherModalBtn" class="btn btn--primary btn__add-yellow btn--fab">
+        <svg width="20" height="20" aria-hidden="true">
+                    <use href="./fonts/sprite.svg#add"></use>
+                </svg>
+        </button>
     </div>
     <div class="data-table">
         <div class="data-table__header">
         <div>Студенты</div>
-        <div>Преподаватели</div>
+        <div>Учителя</div>
         <div>Действия</div>
     </div>
-        <div id="teachersTableBody"></div>
+        <div id="teachersTableBody" class="data-table__content"></div>
     </div>
     <dialog id="addTeacherModal">
     <form id="form-add-teacher" novalidate>
@@ -116,16 +120,50 @@ function renderTeacherRow (teachersList, studentsList) {
 
     const rowsHtml = teachersList.map(teacher => {
         const myStudents = studentsList.filter(student => student.teacherId === teacher.id);
-        const studentCount = myStudents.length;
+        const studentCount = myStudents.length + ' ученик';
+        const studentsLabel = formatStudentsCount(myStudents.length);
+        const initials = getInitials(teacher.name);
 
         return `
-        <div class="data-table__row">
-        <div data-label="Количество занятий" class="data-table__subtext">${studentCount}</div>
-        <div data-label="Преподаватель" class="data-table__name">${teacher.name}</div>
-        <button type="button" id="deleteTeacherModalBtn" data-id="${teacher.id}"  class="btn btn--danger js-btn__delete">Удалить преподавателя</button>
-</div>
-        `
+            <div class="data-table__row data-table__row--teacher">
+                <div class="data-table__teacher-main">
+                    <div class="data-table__avatar">${initials}</div>
+                    <div class="data-table__teacher-info">
+                        <div class="data-table__name">${teacher.name}</div>
+                        <div class="data-table__subtext">${studentsLabel}</div>
+                    </div>
+                </div>
+
+                <div class="data-table__count-desktop">${studentsLabel}</div>
+
+                <div class="data-table__actions">
+                    <button type="button" data-id="${teacher.id}" class="btn btn--secondary js-btn__edit" title="Редактировать">
+                        <svg width="20" height="20"><use href="./fonts/sprite.svg#edit"></use></svg>
+                    </button>
+                    <button type="button" data-id="${teacher.id}" class="btn btn--danger__outline js-btn__delete" title="Удалить">
+                        <svg width="20" height="20"><use href="./fonts/sprite.svg#trash"></use></svg>
+                    </button>
+                </div>
+            </div>
+        `;
     }).join('');
 
     teachersTableBody.innerHTML = rowsHtml;
+}
+
+function getInitials(name = '') {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || '')
+        .join('');
+}
+
+function formatStudentsCount(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${count} ученик`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${count} ученика`;
+    return `${count} учеников`;
 }

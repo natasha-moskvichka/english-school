@@ -9,14 +9,19 @@ export function renderDashboardLayout(userData) {
         <a href="#" 
            class="nav-item ${index === 0 ? 'active' : ''}" 
            data-module="${tab.id}">
-           ${tab.icon ? `<span class="nav-item__icon">${tab.icon}</span>` : ''}
+           ${tab.icon ? `
+                <span class="nav-item__icon">
+                    <svg width="20" height="20" aria-hidden="true">
+                        <use href="./fonts/sprite.svg#${tab.icon}"></use>
+                    </svg>
+                </span>` : ''}
            <span class="nav-item__label">${tab.label}</span>
         </a>
     `).join('');
 
     const roleLabels = {
         student: `Студент • ${userData.level || 'A1'}`,
-        teacher: 'Преподаватель',
+        teacher: 'Учитель',
         admin: 'Администратор'
     };
 
@@ -36,7 +41,7 @@ export function renderDashboardLayout(userData) {
                 </div>
                 ${userData.role === 'student' && userData.teacherName ? `
                     <div class="teacher-pill">
-                        <span class="teacher-pill__label">Преподаватель:</span>
+                        <span class="teacher-pill__label">Учитель:</span>
                         <span class="teacher-pill__name">${userData.teacherName}</span>
                     </div>
                 ` : ''}
@@ -50,11 +55,11 @@ export function renderDashboardLayout(userData) {
             
             <!-- Нижняя панель действий -->
             <div class="sidebar__footer">
-                <button class="btn " id="themeToggle" type="button">
-                     <svg width="24" height="24"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
+                <button class="btn btn--transparent" id="themeToggle" type="button">
+                     <svg width="20" height="20"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
                 </button>
                 <button class="btn btn--outline btn--logout logout-btn" type="button">
-                    <span>Выйти</span>
+                    <svg width="20" height="20" ><use href="./fonts/sprite.svg#logout"></use></svg>
                 </button>
             </div>
         </aside>

@@ -15,12 +15,18 @@ export function renderSchedule(userData) {
 
     const adminControls = userData.role === 'admin' ? `
         <select id="teacherFilter" class="schedule__select">
-            <option value="all">Все преподаватели</option>
+            <option value="all">Все Учителя</option>
         </select>
         
          <select id="studentFilter" class="schedule__select">
             <option value="all">Все студенты</option>
         </select>
+    ` : '';
+
+    const mobileAddBtn = userData.role === 'admin' ? `
+        <button type="button" id="mobileAddLessonBtn" class="btn btn--primary btn--fab fab-btn--mobile-only" title="Добавить урок">
+              <svg width="20" height="20"><use href="./fonts/sprite.svg#add"></use></svg>
+        </button>
     ` : '';
 
     return `
@@ -32,10 +38,10 @@ export function renderSchedule(userData) {
                     ${adminControls}
                     <div class="schedule__nav">
                         <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
-                         <svg width="24" height="24"><use href="./fonts/sprite.svg#arrow-left"></use></svg>
+                         <svg width="20" height="20"><use href="./fonts/sprite.svg#arrow-left"></use></svg>
 </button>
                         <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
-                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> <svg width="24" height="24"><use href="./fonts/sprite.svg#arrow-right"></use></svg></button>
+                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> <svg width="20" height="20"><use href="./fonts/sprite.svg#arrow-right"></use></svg></button>
                     </div>
                 </div>
             </div>
@@ -44,7 +50,10 @@ export function renderSchedule(userData) {
             <div class="calendar-wrapper">
                 <div class="calendar-grid" id="calendarGrid"></div>
             </div>
+            <div class="mobile-schedule" id="mobileSchedule"></div>
     </div>
+
+    ${mobileAddBtn}
     ${generateLessonModal()}
     `;
 }
@@ -55,6 +64,9 @@ async function initScheduleLogic(userData) {
     const teacherFilter = document.getElementById('teacherFilter');
     const studentFilter = document.getElementById('studentFilter');
     if (!grid) return;
+
+    const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+    let selectedDayIndex = todayIdx;
 
     let weekOffset = 0; // 0 = текущая неделя, -1 = прошлая, 1 = следующая
     let allLessons = [];
@@ -163,6 +175,85 @@ async function initScheduleLogic(userData) {
             `;
         }
 
+        function renderMobileView(startOfWeek, visibleLessons) {
+            const mobileContainer = document.getElementById('mobileSchedule');
+            if (!mobileContainer) return;
+
+            const daysNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+            // 1. Полоска из 7 дней недели
+            let stripHtml = '<div class="week-strip">';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(startOfWeek);
+                d.setDate(startOfWeek.getDate() + i);
+
+                const hasLessons = visibleLessons.some(l => {
+                    const ld = new Date(l.startDate);
+                    const lDay = ld.getDay() === 0 ? 6 : ld.getDay() - 1;
+                    return lDay === i;
+                });
+
+                const isActive = i === selectedDayIndex;
+                stripHtml += `
+            <button type="button" class="week-strip__day ${isActive ? 'is-active' : ''}" data-day="${i}">
+                <span class="week-strip__name">${daysNames[i]}</span>
+                <strong class="week-strip__num">${d.getDate()}</strong>
+                <span class="week-strip__dot ${hasLessons ? 'has-lessons' : ''}"></span>
+            </button>
+        `;
+            }
+            stripHtml += '</div>';
+
+            // 2. Уроки только для выбранного дня
+            const dayLessons = visibleLessons
+                .filter(l => {
+                    const ld = new Date(l.startDate);
+                    const lDay = ld.getDay() === 0 ? 6 : ld.getDay() - 1;
+                    return lDay === selectedDayIndex;
+                })
+                .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+            let listHtml = '<div class="mobile-lessons">';
+            if (dayLessons.length === 0) {
+                listHtml += '<div class="mobile-lessons__empty">На этот день занятий нет</div>';
+            } else {
+                listHtml += dayLessons.map(lesson => {
+                    const start = new Date(lesson.startDate);
+                    const timeStr = start.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    return `
+                <div class="mobile-lesson-row">
+                    <div class="mobile-lesson-row__time">${timeStr}</div>
+                    <div class="lesson-card lesson-card--${lesson.type || 'general'} mobile-lesson-row__card" data-id="${lesson.id}">
+                        <div class="lesson-card__title">${lesson.title}</div>
+                        <div class="lesson-card__meta">${lesson.type || 'General'}</div>
+                        ${lesson.meetingLink ? `<a href="${lesson.meetingLink}" target="_blank" class="lesson-card__link">Войти →</a>` : ''}
+                    </div>
+                </div>
+            `;
+                }).join('');
+            }
+            listHtml += '</div>';
+
+            mobileContainer.innerHTML = stripHtml + listHtml;
+
+            // Клики по дням недели
+            mobileContainer.querySelectorAll('.week-strip__day').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedDayIndex = Number(btn.dataset.day);
+                    renderMobileView(startOfWeek, visibleLessons);
+                });
+            });
+
+            // Клик по карточке урока для открытия деталей (для админа)
+            mobileContainer.querySelectorAll('.lesson-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.lesson-card__link')) return;
+                    const clicked = allLessons.find(l => String(l.id) === String(card.dataset.id));
+                    if (clicked && userData.role === 'admin') openLessonDetails(clicked);
+                });
+            });
+        }
+
         // Строка часов (с 09:00 до 21:00)
         for (let hour = 9; hour <= 21; hour++) {
             // Колонка времени
@@ -199,12 +290,45 @@ async function initScheduleLogic(userData) {
                 `;
             }
         }
+
+        renderMobileView(startOfWeek, visibleLessons)
     }
 
     // 4. Клик по пустой ячейке для админа (быстрое создание урока)
+    const mobileAddBtn = document.getElementById('mobileAddLessonBtn');
+
     if (userData.role === 'admin') {
         const addLesson = document.getElementById('lesson');
         const lessonTitle = document.querySelector('.lesson-title');
+
+        if (mobileAddBtn) {
+            mobileAddBtn.addEventListener('click', () => {
+                const startOfWeek = getStartOfWeek(weekOffset);
+                const targetDate = new Date(startOfWeek);
+                targetDate.setDate(startOfWeek.getDate() + selectedDayIndex);
+                targetDate.setHours(10, 0, 0, 0); // Время по умолчанию 10:00
+
+                // Подставляем дату в скрытое поле вашей модалки
+                const startLessonInput = document.querySelector('input[name="startDate"]');
+                if (startLessonInput) {
+                    startLessonInput.value = targetDate.toISOString();
+                }
+
+                // Обновляем заголовок модалки так же, как при клике на ячейку сетки
+                if (lessonTitle) {
+                    lessonTitle.textContent = targetDate.toLocaleString('ru-RU', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+
+                addLesson.showModal();
+            });
+        }
+
 
         grid.addEventListener('click', (e) => {
             if (e.target.closest('.lesson-card__link')) return;
@@ -227,7 +351,14 @@ async function initScheduleLogic(userData) {
             const slotDate = new Date(cell.dataset.slot);
             //alert(`Создать урок на ${slotDate.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}`);
 
-            lessonTitle.textContent = slotDate;
+            lessonTitle.textContent = slotDate.toLocaleString('ru-RU', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
             addLesson.showModal();
         });
     }

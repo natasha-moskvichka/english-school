@@ -4,18 +4,21 @@ export function renderAllStudents() {
     <div class="container">
         <div class="dashboard__section-header">
             <h4 class="dashboard__section-title">Все студенты</h4>
-           <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow">Добавить студента</button>
+           <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow btn--fab">
+           <svg width="20" height="20" aria-hidden="true">
+                    <use href="./fonts/sprite.svg#add"></use>
+                </svg></button>
         </div>
         <div class="data-table">
-        <div class="data-table__header">
-            <div>Студенты</div>
-            <div>Преподаватели</div>
-            <div>Формат</div>
-            <div>Баланс занятий</div>
-            <div>Действия</div>
-        </div>
+            <div class="data-table__header">
+                <div>Студенты</div>
+                <div>Учителя</div>
+                <div>Формат</div>
+                <div>Баланс занятий</div>
+                <div>Действия</div>
+            </div>
     
-        <div id="studentsTableBody"></div>
+        <div id="studentsTableBody" class="data-table__content"></div>
     </div>
         <dialog id="addStudentModal">
         <form id="form-add-student" novalidate>
@@ -194,37 +197,46 @@ function renderRows (studentsList, teacherList) {
     const currentStudents = studentsList.map(currentStudent => {
 
         let keyTeacherId = currentStudent.teacherId;
+        console.log(keyTeacherId)
         const currentTeacher = teacherList.find(teacher => teacher.id === keyTeacherId);
         const teachers = teacherList.filter(teacher => teacher.role === 'teacher');
 
-        const teacherName = currentTeacher ? currentTeacher.name : 'Преподаватель не назначен';
+        const teacherName = currentTeacher ? currentTeacher.name : 'Учитель не назначен';
         const balance = currentStudent.remainderLessons || 0;
-        const balanceText = balance > 0 ? `${balance}` : 'Уроки закончились';
+        const balanceText = balance > 0 ? `${balance}` : '0';
         const badgeClass = balance <= 1 ? 'badge--danger' : 'badge--success';
 
         return `
-        <div class="data-table__row">
-    <div>
-        <div class="data-table__name">${currentStudent.name}</div>
-        <div class="data-table__subtext">${currentStudent.level}</div>
+    <div class="data-table__row data-table__row--student">
+        <div class="data-table__cell-main">
+            <div class="data-table__name">${currentStudent.name}</div>
+            <div class="data-table__subtext">
+                ${currentStudent.level} <span class="mobile-only-inline">• ${currentStudent.defaultLessonTypeId}</span>
+            </div>
+        </div>
+    
+        <div class="data-table__cell-teacher" data-label="Учитель">
+        <span  class="data-table__subtext">Учитель:</span> 
+            <span class="badge badge--neutral">${teacherName}</span>
+        </div>
+    
+        <div class="data-table__cell-format" data-label="Формат">${currentStudent.defaultLessonTypeId}</div>
+    
+        <div class="data-table__cell-balance" data-label="Баланс">
+        <span class="data-table__subtext">Количество уроков: </span>
+            <span class="badge ${badgeClass}">${balanceText}</span>
+        </div>
+
+        <div class="data-table__actions">
+            <button type="button" class="btn data-table__actions btn--secondary js-btn__edit" data-id="${currentStudent.id}" title="Редактировать">
+                <svg width="20" height="20"><use href="./fonts/sprite.svg#edit"></use></svg>
+            </button>   
+            <button type="button" class="btn data-table__actions btn--danger__outline js-btn__delete" data-id="${currentStudent.id}" title="Удалить">
+                <svg width="20" height="20"><use href="./fonts/sprite.svg#trash"></use></svg>
+            </button> 
+        </div>
     </div>
-
-    <div data-label="Преподаватель">
-        <span class="badge badge--neutral">${teacherName}</span>
-    </div>
-
-    <div data-label="Формат">${currentStudent.defaultLessonTypeId}</div>
-
-    <div  data-label="Баланс">
-        <span class="badge ${badgeClass}">${balanceText}</span>
-    </div>
-
-    <div class="data-table__actions">
-        <button type="button" class="btn btn--danger js-btn__delete" data-id="${currentStudent.id}">Удалить</button>
-        <button type="button" class="btn btn--outline js-btn__edit" data-id="${currentStudent.id}">Изменить</button>    
-</div>
-</div>
-        `
+`
 
     }).join('');
 

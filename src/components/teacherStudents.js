@@ -62,7 +62,7 @@ async function initStudentLogic() {
                                 </div>
                             </div>
                             <button type="button" class="details-btn" data-id="${student.id}">
-                               <svg width="24" height="24" ><use href="./fonts/sprite.svg#eye"></use></svg>
+                               <svg width="20" height="20" ><use href="./fonts/sprite.svg#eye"></use></svg>
                             </button>
                             <div class="student-controls">
                                 <span class="badge-lessons student-card__status badge-success">Прошло уроков: ${student.countLessons || 0}</span>

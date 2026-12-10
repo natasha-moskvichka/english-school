@@ -3,6 +3,7 @@ export function generateLessonModal () {
     <dialog id="lesson">
         <form id="form-add-lesson">
         <p class="lesson-title"></p>
+        <p class="lesson-subtitle">Новый урок</p>
         <select name="studentId" class="student__select" id="modalStudentSelect">
             <option value="">Выберите ученика...</option>
             <option value="all">Все ученики </option>
@@ -12,11 +13,12 @@ export function generateLessonModal () {
             <option value="ielts">IELTS</option>
             <option value="speakingClub">Speaking Club</option>
         </select>
-        <input type="text" name="meetingLink" placeholder="«Ссылка на Zoom / Телемост»">
+        <input type="text" name="meetingLink" placeholder="Ссылка на Zoom / Телемост">
         <input type="hidden" name="startDate">
         <input type="hidden" name="teacherId" id="teacherIdValue">
-        <p id="assignedTeacherInfo"></p>
-        <button type="submit" class="btn add-lesson">Save lesson</button>
+        <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
+        <button type="submit" class="btn btn--primary add-lesson">Сохранить урок</button>
+        <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
     </form>
     </dialog>
     
@@ -24,7 +26,7 @@ export function generateLessonModal () {
       <div class="lesson-details">
         <div class="lesson-details__header">
           <h4 class="lesson-details__title" id="detailLessonTitle"></h4>
-          <button type="button" class="close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть">✕</button>
+          <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть">✕</button>
         </div>
     
         <div class="lesson-details__body">
@@ -32,7 +34,7 @@ export function generateLessonModal () {
         </div>
     
         <div class="lesson-details__footer">
-          <button type="button" class="btn btn--danger" id="deleteLessonBtn">Удалить урок</button>
+          <button type="button" class="btn btn--transparent" id="deleteLessonBtn">Удалить урок</button>
           <button type="button" class="btn btn--success" id="completeLessonBtn">Отметить проведённым</button>
         </div>
       </div>
@@ -52,6 +54,12 @@ export function initModalEvents (students, teachers, onLessonSaved, onLessonDele
     const detailsModal = document.getElementById('lessonDetailsModal');
     const closeDetailsModalBtn = document.getElementById('closeDetailsModalBtn');
     const deleteLessonBtn = document.getElementById('deleteLessonBtn');
+    const btnCloseNewStudent = document.getElementById('closeStudentModalBtn');
+
+    btnCloseNewStudent.addEventListener('click', () => {
+        lessonModal.close();
+        formAddLesson.reset();
+        })
 
     students.forEach(student => {
         const option = document.createElement('option');
@@ -68,7 +76,7 @@ export function initModalEvents (students, teachers, onLessonSaved, onLessonDele
         const assignedTeacherId = foundStudent.teacherId;
 
         const foundTeacher = teachers.find(teacher => teacher.id  === assignedTeacherId);
-        assignedTeacherInfo.textContent = foundTeacher ? foundTeacher.name : 'Учитель не назначен';
+        assignedTeacherInfo.textContent = `Учитель:  ${foundTeacher ? foundTeacher.name : 'не назначен'}`;
 
         teacherIdValue.value = assignedTeacherId;
     })

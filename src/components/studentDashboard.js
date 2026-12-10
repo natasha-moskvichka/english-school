@@ -45,7 +45,7 @@ async function initScheduleStudentLogic(userData) {
         const nextLesson = sortedLesson[0];
         const otherLesson = sortedLesson.slice(1);
         const foundTeacher = teacher.find(t => t.id === nextLesson?.teacherId);
-        const nameTeacher = foundTeacher ? foundTeacher.name : 'Преподаватель';
+        const nameTeacher = foundTeacher ? foundTeacher.name : 'Учитель';
         const nextFormatted = nextLesson ? formatLessonDate(nextLesson.startDate) : null;
 
         const balanceHtml = `
@@ -60,7 +60,7 @@ async function initScheduleStudentLogic(userData) {
             <div class="next-lesson-card">
                 <div class="next-lesson-card__badge">Ближайший урок</div>
                 <h2 class="next-lesson-card__time">${nextFormatted.date}, ${nextFormatted.time}</h2>
-                <p class="next-lesson-card__teacher">Преподаватель: ${nameTeacher}</p>
+                <p class="next-lesson-card__teacher">Учитель: ${nameTeacher}</p>
                 ${nextLesson.meetingLink
                     ? `<a href="${nextLesson.meetingLink}" target="_blank" class="btn btn--primary">Подключиться к уроку</a>`
                     : `<button class="btn btn--primary btn--disabled" disabled>Ссылка появится перед уроком</button>`
@@ -73,7 +73,7 @@ async function initScheduleStudentLogic(userData) {
           <div class="lessons-list" id="student-lessons-list">
               ${otherLesson.map(lesson => {
                   const formatted = formatLessonDate(lesson.startDate);
-                  const itemTeacherName = teacher.find(teacher => teacher.id === lesson.teacher)?.name || 'Преподаватель';
+                  const itemTeacherName = teacher.find(teacher => teacher.id === lesson.teacher)?.name || 'Учитель';
                       return `
                           <article class="lesson-item">
                               <div class="lesson-item__date">
@@ -81,7 +81,7 @@ async function initScheduleStudentLogic(userData) {
                                   <span class="lesson-item__hours">${formatted.time}</span>
                               </div>
                               <div class="lesson-item__details">
-                                  <span>Преподаватель: 
+                                  <span>Учитель: 
                                         <span class="lesson-item__teacher">${nameTeacher}</span>
                                         </span>
                                   <span class="lesson-item__format">Индивидуальный • 60 мин</span>

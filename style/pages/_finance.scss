@@ -51,12 +51,20 @@
 
 .finance-section {
   margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 @media (max-width: 768px) {
   .finance-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
+    margin-bottom: 0;
+  }
+
+  .finance-section {
+    margin-top: 0;
   }
 
   .finance-card {

@@ -6,14 +6,54 @@
   font-size: 14px;
   color: var(--text-main);
   box-shadow: var(--shadow-sm);
+  gap: 0;
+
+  &__cell--teacher,
+  &__cell--format {
+    display: block;
+    font-size: 14px;
+    color: #374151;
+  }
+
+  &__cell--balance,
+  &__cell--actions {
+    grid-area: auto;
+    justify-self: start;
+  }
 }
 
 .data-table__header,
 .data-table__row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr 2fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
   align-items: center;
   gap: 16px;
+}
+
+.data-table__row--teacher {
+  display: grid;
+  grid-template-columns: 2fr 1fr 100px;
+  align-items: center;
+
+  .data-table__teacher-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .data-table__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fef9c3;
+    color: #854d0e;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
 }
 
 /* Шапка таблицы */
@@ -26,6 +66,7 @@
   letter-spacing: 0.05em;
   color: var(--text-secondary);
   padding: 12px 20px;
+  display: grid;
 
    div:last-child {
      text-align: center;
@@ -37,17 +78,19 @@
   border-bottom: 1px solid var(--border-color);
   transition: background-color 0.15s ease;
   padding: 12px 20px;
+  grid-template-areas: none;
+  border-radius: 0;
+  box-shadow: none;
 
   &:last-child {
     border-bottom: none;
   }
 
   &:hover {
-    background-color: var(--bg-subtle);
+    border-color: var(--accent-primary);
   }
 }
 
-/* Основной текст и подпись в первой ячейке (Имя + уровень/почта) */
 .data-table__name {
   font-weight: 600;
   color: var(--text-main);
@@ -59,15 +102,16 @@
   margin-top: 2px;
 }
 
-/* Ячейка с кнопками действий (понадобится, когда добавим кнопку редактирования) */
 .data-table__actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
 
   .btn {
-    padding: 8px 12px;
+    padding: 0;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -140,12 +184,10 @@
     }
   }
 
-  // Адаптив под планшеты (2 колонки)
   @media (max-width: 992px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  // Адаптив под смартфоны (1 колонка + защита от авто-зума iOS)
   @media (max-width: 600px) {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
@@ -155,5 +197,158 @@
     select {
       font-size: 16px;
     }
+  }
+
+}
+
+@media (max-width: 768px) {
+  .data-table {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 100px; // Отступ под нижний островок
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+
+    // Прячем шапку таблицы на мобилках
+    &__header {
+      display: none;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+      "main balance"
+      "main actions";
+      align-items: center;
+      gap: 8px 12px;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    &__row--teacher {
+      grid-template-columns: 1fr auto;
+      padding: 14px 16px;
+
+      .data-table__count-desktop {
+        display: none;
+      }
+
+      .data-table__teacher-main {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .data-table__subtext {
+          display: block;
+          font-size: 13px;
+          color: var(--text-muted);
+          margin-top: 2px;
+        }
+      }
+
+    }
+
+    &__cell--main {
+      grid-area: main;
+    }
+
+    &__name {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    &__subtext {
+      font-size: 13px;
+      margin-top: 0;
+    }
+    //
+    //&__cell--teacher,
+    //&__cell--format {
+    //  display: none;
+    //}
+
+    &__cell--balance {
+      grid-area: balance;
+      justify-self: end;
+    }
+
+    &__cell--actions {
+      grid-area: actions;
+      justify-self: end;
+    }
+  }
+}
+
+
+// На ПК прячем мобильный дубль формата
+.mobile-only-inline {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-only-inline {
+    display: inline;
+  }
+
+  .data-table__row--student {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "main balance"
+      "teacher actions";
+    gap: 6px;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+
+  .data-table__row:last-child {
+    border-bottom: 1px solid var(--border-color);
+
+    &:hover {
+      border-color: var(--accent-primary);
+    }
+  }
+
+  .data-table__cell-main {
+    grid-area: main;
+  }
+
+  .data-table__cell-balance {
+    grid-area: balance;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .data-table__cell-teacher {
+    grid-area: teacher;
+    border-top: 1px solid var(--border-color);
+    padding-top: 6px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .data-table__actions {
+    grid-area: actions;
+    justify-self: end;
+    display: flex;
+    gap: 4px;
+    padding-top: 10px;
+  }
+
+  .data-table__cell-format {
+    display: none;
   }
 }
