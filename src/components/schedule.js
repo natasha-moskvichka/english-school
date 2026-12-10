@@ -1,4 +1,5 @@
 import { generateLessonModal, initModalEvents, openLessonDetails } from './lessonModal.js';
+import { renderIcon } from './util.js';
 
 // Вспомогательная функция: получаем понедельник текущей (или смещенной) недели
 function getStartOfWeek(offsetWeeks = 0) {
@@ -25,7 +26,7 @@ export function renderSchedule(userData) {
 
     const mobileAddBtn = userData.role === 'admin' ? `
         <button type="button" id="mobileAddLessonBtn" class="btn btn--primary btn--fab fab-btn--mobile-only" title="Добавить урок">
-              <svg width="20" height="20"><use href="./fonts/sprite.svg#add"></use></svg>
+               ${renderIcon('add', 20)}
         </button>
     ` : '';
 
@@ -38,10 +39,10 @@ export function renderSchedule(userData) {
                     ${adminControls}
                     <div class="schedule__nav">
                         <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
-                         <svg width="24" height="24"><use href="./fonts/sprite.svg#arrow-left"></use></svg>
+                          ${renderIcon('arrow-left', 20)}
 </button>
                         <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
-                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> <svg width="24" height="24"><use href="./fonts/sprite.svg#arrow-right"></use></svg></button>
+                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> ${renderIcon('arrow-right', 20)}</use></svg></button>
                     </div>
                 </div>
             </div>
