@@ -1,5 +1,6 @@
 import { generateLessonModal, initModalEvents, openLessonDetails } from './lessonModal.js';
 import { renderIcon } from './util.js';
+import { supabase } from '../supabase.js';
 
 // Вспомогательная функция: получаем понедельник текущей (или смещенной) недели
 function getStartOfWeek(offsetWeeks = 0) {
@@ -19,39 +20,41 @@ export function renderSchedule(userData) {
             <option value="all">Все Учителя</option>
         </select>
         
-         <select id="studentFilter" class="schedule__select">
+        <select id="studentFilter" class="schedule__select">
             <option value="all">Все студенты</option>
         </select>
     ` : '';
 
     const mobileAddBtn = userData.role === 'admin' ? `
         <button type="button" id="mobileAddLessonBtn" class="btn btn--primary btn--fab fab-btn--mobile-only" title="Добавить урок">
-               ${renderIcon('add', 20)}
+            ${renderIcon('add', 20)}
         </button>
     ` : '';
 
     return `
     <div class="container">
-            <div class="schedule__header">
-                <h4 class="dashboard__section-title">Расписание на неделю</h4>
-                
-                <div class="schedule__controls">
-                    ${adminControls}
-                    <div class="schedule__nav">
-                        <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
-                          ${renderIcon('arrow-left', 20)}
-</button>
-                        <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
-                        <button type="button" id="nextWeekBtn" class="schedule__nav-btn"> ${renderIcon('arrow-right', 20)}</use></svg></button>
-                    </div>
+        <div class="schedule__header">
+            <h4 class="dashboard__section-title">Расписание на неделю</h4>
+            
+            <div class="schedule__controls">
+                ${adminControls}
+                <div class="schedule__nav">
+                    <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
+                        ${renderIcon('arrow-left', 20)}
+                    </button>
+                    <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
+                    <button type="button" id="nextWeekBtn" class="schedule__nav-btn">
+                        ${renderIcon('arrow-right', 20)}
+                    </button>
                 </div>
             </div>
+        </div>
 
-            <!-- Сетка календаря -->
-            <div class="calendar-wrapper">
-                <div class="calendar-grid" id="calendarGrid"></div>
-            </div>
-            <div class="mobile-schedule" id="mobileSchedule"></div>
+        <!-- Сетка календаря -->
+        <div class="calendar-wrapper">
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+        <div class="mobile-schedule" id="mobileSchedule"></div>
     </div>
 
     ${mobileAddBtn}
@@ -72,16 +75,22 @@ async function initScheduleLogic(userData) {
     let weekOffset = 0; // 0 = текущая неделя, -1 = прошлая, 1 = следующая
     let allLessons = [];
 
-    // 1. Загружаем уроки (и учителей, если зашел админ)
+    // 1. Загружаем уроки (и пользователей параллельно, если зашел админ)
     try {
-        const res = await fetch('http://localhost:3000/lessons');
-        allLessons = await res.json();
-
         if (userData.role === 'admin' && teacherFilter) {
-            // Собираем уникальных учителей из уроков или подгружаем с /users?role=teacher
-            const usersRes = await fetch('http://localhost:3000/users');
-            const users = await usersRes.json();
+            const [lessonsRes, usersRes] = await Promise.all([
+                supabase.from('lessons').select('*'),
+                supabase.from('users').select('*')
+            ]);
+
+            if (lessonsRes.error) throw lessonsRes.error;
+            if (usersRes.error) throw usersRes.error;
+
+            allLessons = lessonsRes.data || [];
+            const users = usersRes.data || [];
+
             const teachers = users.filter(user => user.role === 'teacher');
+            const students = users.filter(user => user.role === 'student');
 
             teachers.forEach(teacher => {
                 const opt = document.createElement('option');
@@ -92,25 +101,29 @@ async function initScheduleLogic(userData) {
 
             teacherFilter.addEventListener('change', renderGrid);
 
-            const students = users.filter(user => user.role === 'student');
             initModalEvents(
                 students,
                 teachers,
-                (newLesson) => { allLessons.push(newLesson);renderGrid() },
-                (deletedId) => { allLessons = allLessons.filter(lesson => String(lesson.id) !== String(deletedId));
-                        renderGrid();
-                    },
+                (newLesson) => { allLessons.push(newLesson); renderGrid(); },
+                (deletedId) => {
+                    allLessons = allLessons.filter(lesson => String(lesson.id) !== String(deletedId));
+                    renderGrid();
+                },
                 () => renderGrid()
-                );
+            );
 
             students.forEach(student => {
                 const option = document.createElement('option');
                 option.value = student.id;
                 option.textContent = student.name || `Студент #${student.id}`;
                 studentFilter.appendChild(option);
-            })
+            });
 
             studentFilter.addEventListener('change', renderGrid);
+        } else {
+            const { data, error } = await supabase.from('lessons').select('*');
+            if (error) throw error;
+            allLessons = data || [];
         }
     } catch (err) {
         console.error('Ошибка загрузки расписания:', err);
@@ -148,7 +161,11 @@ async function initScheduleLogic(userData) {
 
             if (userData.role === 'admin') {
                 const selectedTeacher = teacherFilter ? teacherFilter.value : 'all';
-                return selectedTeacher === 'all' || String(lesson.teacherId) === String(selectedTeacher);
+                const selectedStudent = studentFilter ? studentFilter.value : 'all';
+
+                const matchTeacher = selectedTeacher === 'all' || String(lesson.teacherId) === String(selectedTeacher);
+                const matchStudent = selectedStudent === 'all' || String(lesson.studentId) === String(selectedStudent) || lesson.studentId === 'all';
+                return matchTeacher && matchStudent;
             }
             if (userData.role === 'teacher') {
                 return String(lesson.teacherId) === String(userData.id);
@@ -196,12 +213,12 @@ async function initScheduleLogic(userData) {
 
                 const isActive = i === selectedDayIndex;
                 stripHtml += `
-            <button type="button" class="week-strip__day ${isActive ? 'is-active' : ''}" data-day="${i}">
-                <span class="week-strip__name">${daysNames[i]}</span>
-                <strong class="week-strip__num">${d.getDate()}</strong>
-                <span class="week-strip__dot ${hasLessons ? 'has-lessons' : ''}"></span>
-            </button>
-        `;
+                    <button type="button" class="week-strip__day ${isActive ? 'is-active' : ''}" data-day="${i}">
+                        <span class="week-strip__name">${daysNames[i]}</span>
+                        <strong class="week-strip__num">${d.getDate()}</strong>
+                        <span class="week-strip__dot ${hasLessons ? 'has-lessons' : ''}"></span>
+                    </button>
+                `;
             }
             stripHtml += '</div>';
 
@@ -222,15 +239,15 @@ async function initScheduleLogic(userData) {
                     const start = new Date(lesson.startDate);
                     const timeStr = start.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
                     return `
-                <div class="mobile-lesson-row">
-                    <div class="mobile-lesson-row__time">${timeStr}</div>
-                    <div class="lesson-card lesson-card--${lesson.type || 'general'} mobile-lesson-row__card" data-id="${lesson.id}">
-                        <div class="lesson-card__title">${lesson.title}</div>
-                        <div class="lesson-card__meta">${lesson.type || 'General'}</div>
-                        ${lesson.meetingLink ? `<a href="${lesson.meetingLink}" target="_blank" class="lesson-card__link">Войти →</a>` : ''}
-                    </div>
-                </div>
-            `;
+                        <div class="mobile-lesson-row">
+                            <div class="mobile-lesson-row__time">${timeStr}</div>
+                            <div class="lesson-card lesson-card--${lesson.type || 'general'} mobile-lesson-row__card" data-id="${lesson.id}">
+                                <div class="lesson-card__title">${lesson.title}</div>
+                                <div class="lesson-card__meta">${lesson.type || 'General'}</div>
+                                ${lesson.meetingLink ? `<a href="${lesson.meetingLink}" target="_blank" class="lesson-card__link">Войти →</a>` : ''}
+                            </div>
+                        </div>
+                    `;
                 }).join('');
             }
             listHtml += '</div>';
@@ -257,21 +274,17 @@ async function initScheduleLogic(userData) {
 
         // Строка часов (с 09:00 до 21:00)
         for (let hour = 9; hour <= 21; hour++) {
-            // Колонка времени
             const timeString = `${String(hour).padStart(2, '0')}:00`;
             grid.innerHTML += `<div class="calendar-time">${timeString}</div>`;
 
-            // 7 ячеек на каждый день недели
             for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
                 const cellDate = new Date(startOfWeek);
                 cellDate.setDate(startOfWeek.getDate() + dayIndex);
                 cellDate.setHours(hour, 0, 0, 0);
                 const isoSlot = cellDate.toISOString();
 
-                // Уроки в этот день и час
                 const slotLessons = visibleLessons.filter(l => {
                     const d = new Date(l.startDate);
-                    //  день недели в формат 0 (Пн) - 6 (Вс)
                     const lDay = d.getDay() === 0 ? 6 : d.getDay() - 1;
                     return lDay === dayIndex && d.getHours() === hour;
                 });
@@ -292,7 +305,7 @@ async function initScheduleLogic(userData) {
             }
         }
 
-        renderMobileView(startOfWeek, visibleLessons)
+        renderMobileView(startOfWeek, visibleLessons);
     }
 
     // 4. Клик по пустой ячейке для админа (быстрое создание урока)
@@ -307,15 +320,13 @@ async function initScheduleLogic(userData) {
                 const startOfWeek = getStartOfWeek(weekOffset);
                 const targetDate = new Date(startOfWeek);
                 targetDate.setDate(startOfWeek.getDate() + selectedDayIndex);
-                targetDate.setHours(10, 0, 0, 0); // Время по умолчанию 10:00
+                targetDate.setHours(10, 0, 0, 0);
 
-                // Подставляем дату в скрытое поле вашей модалки
                 const startLessonInput = document.querySelector('input[name="startDate"]');
                 if (startLessonInput) {
                     startLessonInput.value = targetDate.toISOString();
                 }
 
-                // Обновляем заголовок модалки так же, как при клике на ячейку сетки
                 if (lessonTitle) {
                     lessonTitle.textContent = targetDate.toLocaleString('ru-RU', {
                         weekday: 'long',
@@ -329,7 +340,6 @@ async function initScheduleLogic(userData) {
                 addLesson.showModal();
             });
         }
-
 
         grid.addEventListener('click', (e) => {
             if (e.target.closest('.lesson-card__link')) return;
@@ -350,7 +360,6 @@ async function initScheduleLogic(userData) {
             startLesson.value = cell.dataset.slot;
 
             const slotDate = new Date(cell.dataset.slot);
-            //alert(`Создать урок на ${slotDate.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}`);
 
             lessonTitle.textContent = slotDate.toLocaleString('ru-RU', {
                 weekday: 'long',
