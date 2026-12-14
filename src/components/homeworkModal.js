@@ -1,9 +1,6 @@
-export function generateHomeworkModal (student, homeworkList, teacherId) {
-    console.log('Отвечает только за всплывающее окно, где учитель задает новое задание или проверяет сданное')
-    // 	• Функция 1 (Художник) — generateHomeworkModal:
-// 	Просто рисует HTML-разметку окна (форму для нового задания + список старых заданий).
-// 	Она ничего не отправляет на сервер, она только делает картинку.
+import { supabase } from '../supabase.js';
 
+export function generateHomeworkModal(student, homeworkList, teacherId) {
     const homeworksHTML = homeworkList.length ? homeworkList.map(hw => {
             const isSubmitted = hw.status === 'submitted';
             const isCompleted = hw.status === 'completed';
@@ -49,27 +46,27 @@ export function generateHomeworkModal (student, homeworkList, teacherId) {
     return `
         <div class="modal-overlay">
             <div class="modal-card">
-            <div class="modal-card__header">
-                <h3>Домашнее задание для: ${student.name}</h3>
-                 <button type="button" class="btn close-modal-btn">✕</button>
-</div>
-<div class="modal-card__body">
-                <!-- Форма для нового ДЗ -->
-                <form id="form-add-homework" class="hw-create-form js-create-hw-form" data-student-id="${student.id}" data-teacher-id="${teacherId}">
-                    <input type="text" name="title" placeholder="Тема задания (например: Unit 5)" required />
-                    <textarea name="description" placeholder="Что нужно сделать..." required></textarea>
-                    <input type="url" name="taskLink" placeholder="Ссылка на материалы (необязательно)" />
-                    <button type="submit" class="btn btn-submit">Отправить задание</button>
-                </form>
-
-                <hr />
-
-                <!-- История домашек -->
-                <div class="hw-history-list">
-                    <h4>История заданий</h4>
-                    ${homeworksHTML}
+                <div class="modal-card__header">
+                    <h3>Домашнее задание для: ${student.name}</h3>
+                    <button type="button" class="btn close-modal-btn">✕</button>
                 </div>
-            </div>
+                <div class="modal-card__body">
+                    <!-- Форма для нового ДЗ -->
+                    <form id="form-add-homework" class="hw-create-form js-create-hw-form" data-student-id="${student.id}" data-teacher-id="${teacherId}">
+                        <input type="text" name="title" placeholder="Тема задания (например: Unit 5)" required />
+                        <textarea name="description" placeholder="Что нужно сделать..." required></textarea>
+                        <input type="url" name="taskLink" placeholder="Ссылка на материалы (необязательно)" />
+                        <button type="submit" class="btn btn-submit">Отправить задание</button>
+                    </form>
+
+                    <hr />
+
+                    <!-- История домашек -->
+                    <div class="hw-history-list">
+                        <h4>История заданий</h4>
+                        ${homeworksHTML}
+                    </div>
+                </div>
             </div>
         </div>
     `;
@@ -85,15 +82,7 @@ function getStatusLabel(status) {
     return labels[status] || status;
 }
 
-export function initHomeworkModalEvents (modalContainer, onSuccess) {
-    console.log(modalContainer, onSuccess)
-    //• Функция 2 (Работник) — initHomeworkModalEvents:
-// 	Оживляет кнопки внутри этого окна. Когда учитель нажимает «Отправить задание»,
-// 	эта функция берет текст из полей и отправляет его в db.json (запрос POST).
-// 	Когда учитель нажимает «Принять работу», она обновляет статус в db.json (запрос PATCH).
-// 	После этого она «звонит» обратно в первый файл (teacherStudents.js)
-// 	и говорит: «Я всё сохранила, обнови карточки учеников на экране!».
-
+export function initHomeworkModalEvents(modalContainer, onSuccess) {
     const modalOverlay = modalContainer.querySelector('.modal-overlay');
     const formAddHomework = document.getElementById('form-add-homework');
 
@@ -108,23 +97,18 @@ export function initHomeworkModalEvents (modalContainer, onSuccess) {
         homeworkData.createdAt = new Date().toISOString();
 
         try {
-            const response = await fetch('http://localhost:3000/homeworks', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(homeworkData)
-            });
+            const { error } = await supabase
+                .from('homeworks')
+                .insert([homeworkData]);
 
-            if (!response.ok) return;
+            if (error) throw error;
+
             modalContainer.innerHTML = '';
             if (onSuccess) onSuccess();
-
-
         } catch (err) {
-            console.log(err)
+            console.error('Ошибка добавления ДЗ:', err);
         }
-    })
+    });
 
     modalOverlay.addEventListener('click', async (evt) => {
         const currentAcceptBtn = evt.target.closest('.js-accept-hw');
@@ -142,24 +126,19 @@ export function initHomeworkModalEvents (modalContainer, onSuccess) {
         }
 
         try {
-            const response = await fetch(`http://localhost:3000/homeworks/${dataIdCurrentHw}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({teacherComment: commentTextarea, status: targetStatus})
-            })
-            if (response.ok) {
-                modalContainer.innerHTML = '';
-                if(onSuccess) {
-                    onSuccess();
-                }
+            const { error } = await supabase
+                .from('homeworks')
+                .update({ teacherComment: commentTextarea, status: targetStatus })
+                .eq('id', dataIdCurrentHw);
+
+            if (error) throw error;
+
+            modalContainer.innerHTML = '';
+            if (onSuccess) {
+                onSuccess();
             }
-
         } catch (err) {
-            console.log(err)
+            console.error('Ошибка проверки ДЗ:', err);
         }
-    })
+    });
 }
-
-

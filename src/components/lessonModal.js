@@ -1,51 +1,52 @@
-export function generateLessonModal () {
+import { supabase } from '../supabase.js';
+
+export function generateLessonModal() {
     return `
     <dialog id="lesson">
         <form id="form-add-lesson">
-        <p class="lesson-title"></p>
-        <p class="lesson-subtitle">Новый урок</p>
-        <select name="studentId" class="student__select" id="modalStudentSelect">
-            <option value="">Выберите ученика...</option>
-            <option value="all">Все ученики </option>
-        </select>
-        <select name="type" class="type__select" id="modalTypeSelect">
-            <option value="general">General</option>
-            <option value="ielts">IELTS</option>
-            <option value="speakingClub">Speaking Club</option>
-        </select>
-        <input type="text" name="meetingLink" placeholder="Ссылка на Zoom / Телемост">
-        <input type="hidden" name="startDate">
-        <input type="hidden" name="teacherId" id="teacherIdValue">
-        <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
-        <button type="submit" class="btn btn--primary add-lesson">Сохранить урок</button>
-        <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
-    </form>
+            <p class="lesson-title"></p>
+            <p class="lesson-subtitle">Новый урок</p>
+            <select name="studentId" class="student__select" id="modalStudentSelect">
+                <option value="">Выберите ученика...</option>
+                <option value="all">Все ученики</option>
+            </select>
+            <select name="type" class="type__select" id="modalTypeSelect">
+                <option value="general">General</option>
+                <option value="ielts">IELTS</option>
+                <option value="speakingClub">Speaking Club</option>
+            </select>
+            <input type="text" name="meetingLink" placeholder="Ссылка на Zoom / Телемост">
+            <input type="hidden" name="startDate">
+            <input type="hidden" name="teacherId" id="teacherIdValue">
+            <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
+            <button type="submit" class="btn btn--primary add-lesson">Сохранить урок</button>
+            <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
+        </form>
     </dialog>
     
     <dialog id="lessonDetailsModal" class="lesson-details-modal">
-      <div class="lesson-details">
-        <div class="lesson-details__header">
-          <h4 class="lesson-details__title" id="detailLessonTitle"></h4>
-          <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть">✕</button>
+        <div class="lesson-details">
+            <div class="lesson-details__header">
+                <h4 class="lesson-details__title" id="detailLessonTitle"></h4>
+                <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть">✕</button>
+            </div>
+        
+            <div class="lesson-details__body">
+                <p class="lesson-details__meta" id="detailLessonMeta"></p>
+            </div>
+        
+            <div class="lesson-details__footer">
+                <button type="button" class="btn btn--transparent" id="deleteLessonBtn">Удалить урок</button>
+                <button type="button" class="btn btn--success" id="completeLessonBtn">Отметить проведённым</button>
+            </div>
         </div>
-    
-        <div class="lesson-details__body">
-          <p class="lesson-details__meta" id="detailLessonMeta"></p>
-        </div>
-    
-        <div class="lesson-details__footer">
-          <button type="button" class="btn btn--transparent" id="deleteLessonBtn">Удалить урок</button>
-          <button type="button" class="btn btn--success" id="completeLessonBtn">Отметить проведённым</button>
-        </div>
-      </div>
-</dialog>
-
-    `
+    </dialog>
+    `;
 }
 
 let currentSelectedLesson = null;
 
-export function initModalEvents (students, teachers, onLessonSaved, onLessonDeleted, onLessonCompleted) {
+export function initModalEvents(students, teachers, onLessonSaved, onLessonDeleted, onLessonCompleted) {
     const formAddLesson = document.getElementById('form-add-lesson');
     const modalStudentSelect = document.getElementById('modalStudentSelect');
     const assignedTeacherInfo = document.getElementById('assignedTeacherInfo');
@@ -55,31 +56,39 @@ export function initModalEvents (students, teachers, onLessonSaved, onLessonDele
     const closeDetailsModalBtn = document.getElementById('closeDetailsModalBtn');
     const deleteLessonBtn = document.getElementById('deleteLessonBtn');
     const btnCloseNewStudent = document.getElementById('closeStudentModalBtn');
+    const completeLessonBtn = document.getElementById('completeLessonBtn');
 
     btnCloseNewStudent.addEventListener('click', () => {
         lessonModal.close();
         formAddLesson.reset();
-        })
+        assignedTeacherInfo.textContent = '';
+    });
 
     students.forEach(student => {
         const option = document.createElement('option');
         option.value = student.id;
         option.textContent = student.name;
         modalStudentSelect.appendChild(option);
-    })
+    });
 
     modalStudentSelect.addEventListener('change', (evt) => {
         const currentStudentTarget = evt.target.value;
-        const foundStudent = students.find(student => student.id === currentStudentTarget);
+
+        if (currentStudentTarget === 'all' || !currentStudentTarget) {
+            assignedTeacherInfo.textContent = currentStudentTarget === 'all' ? 'Групповое занятие' : '';
+            teacherIdValue.value = '';
+            return;
+        }
+
+        const foundStudent = students.find(student => String(student.id) === String(currentStudentTarget));
         if (!foundStudent) return;
 
         const assignedTeacherId = foundStudent.teacherId;
+        const foundTeacher = teachers.find(teacher => String(teacher.id) === String(assignedTeacherId));
 
-        const foundTeacher = teachers.find(teacher => teacher.id  === assignedTeacherId);
-        assignedTeacherInfo.textContent = `Учитель:  ${foundTeacher ? foundTeacher.name : 'не назначен'}`;
-
-        teacherIdValue.value = assignedTeacherId;
-    })
+        assignedTeacherInfo.textContent = `Учитель: ${foundTeacher ? foundTeacher.name : 'не назначен'}`;
+        teacherIdValue.value = assignedTeacherId || '';
+    });
 
     formAddLesson.addEventListener('submit', async (evt) => {
         evt.preventDefault();
@@ -89,102 +98,102 @@ export function initModalEvents (students, teachers, onLessonSaved, onLessonDele
 
         if (!lessonData.studentId) return;
 
-        if (lessonData.studentId === 'all' ) {
-            lessonData.title = 'Speaking Club'
+        if (lessonData.studentId === 'all') {
+            lessonData.title = 'Speaking Club';
         } else {
-            const currentStudent = students.find(student => student.id === lessonData.studentId);
-            const currentTitleStudent = currentStudent.name;
-            lessonData.title = currentTitleStudent
+            const currentStudent = students.find(student => String(student.id) === String(lessonData.studentId));
+            lessonData.title = currentStudent ? currentStudent.name : 'Урок';
         }
 
         lessonData.id = `les_${Date.now()}`;
         lessonData.status = 'scheduled';
         lessonData.priceStudent = '1500';
         lessonData.teacherRate = '900';
-
-
-        if (!lessonData) return;
+        lessonData.teacherId = lessonData.teacherId || null;
 
         try {
-            const response = await fetch('http://localhost:3000/lessons', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(lessonData)
-            })
-            const createdLesson = await response.json();
+            const { data: createdLesson, error } = await supabase
+                .from('lessons')
+                .insert([lessonData])
+                .select()
+                .single();
+
+            if (error) throw error;
+
             if (onLessonSaved) {
                 onLessonSaved(createdLesson);
                 lessonModal.close();
                 formAddLesson.reset();
+                assignedTeacherInfo.textContent = '';
             }
-
         } catch (err) {
-            console.log(err)
+            console.error('Ошибка создания урока:', err);
         }
-    })
+    });
 
     closeDetailsModalBtn.addEventListener('click', () => detailsModal.close());
 
     deleteLessonBtn.addEventListener('click', async () => {
         if (!currentSelectedLesson) return;
 
-        const response = await fetch (`http://localhost:3000/lessons/${currentSelectedLesson.id}`, {
-            method: 'DELETE',
-        })
+        try {
+            const { error } = await supabase
+                .from('lessons')
+                .delete()
+                .eq('id', currentSelectedLesson.id);
 
-        if (response.ok) {
+            if (error) throw error;
+
             if (onLessonDeleted) {
                 onLessonDeleted(currentSelectedLesson.id);
                 detailsModal.close();
             }
+        } catch (err) {
+            console.error('Ошибка удаления урока:', err);
         }
     });
-
-    const completeLessonBtn = document.getElementById('completeLessonBtn');
-    completeLessonBtn.style.display = lesson.status === 'completed' ? 'none' : 'inline-flex';
 
     completeLessonBtn.addEventListener('click', async () => {
         if (!currentSelectedLesson) return;
 
-        const response = await fetch (`http://localhost:3000/lessons/${currentSelectedLesson.id}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ status: 'completed' })
-        })
+        try {
+            const { error: lessonError } = await supabase
+                .from('lessons')
+                .update({ status: 'completed' })
+                .eq('id', currentSelectedLesson.id);
 
-        if (response.ok ) {
+            if (lessonError) throw lessonError;
+
             if (currentSelectedLesson.studentId !== 'all') {
-                const student = students.find(stdn => String(stdn.id) ===String(currentSelectedLesson.studentId));
+                const student = students.find(stdn => String(stdn.id) === String(currentSelectedLesson.studentId));
                 if (student) {
                     const newRemainder = Math.max(0, (Number(student.remainderLessons) || 0) - 1);
-                    const newCount = (Number(student.countLessons) || 0) +1;
+                    const newCount = (Number(student.countLessons) || 0) + 1;
 
-                    const response = await fetch(`http://localhost:3000/users/${student.id}`, {
-                        method: 'PATCH',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ remainderLessons: newRemainder, countLessons: newCount })
-                    });
+                    const { error: userError } = await supabase
+                        .from('users')
+                        .update({ remainderLessons: newRemainder, countLessons: newCount })
+                        .eq('id', student.id);
+
+                    if (userError) throw userError;
 
                     student.remainderLessons = newRemainder;
                     student.countLessons = newCount;
                 }
             }
+
             currentSelectedLesson.status = 'completed';
-            if(onLessonCompleted) {
+            if (onLessonCompleted) {
                 onLessonCompleted();
                 detailsModal.close();
             }
+        } catch (err) {
+            console.error('Ошибка завершения урока:', err);
         }
-    })
+    });
 }
 
-export function openLessonDetails (lesson) {
+export function openLessonDetails(lesson) {
     const dateStr = new Date(lesson.startDate).toLocaleString('ru-RU', {
         weekday: 'short',
         day: 'numeric',
@@ -193,8 +202,13 @@ export function openLessonDetails (lesson) {
         minute: '2-digit'
     });
     document.getElementById('detailLessonMeta').textContent = `${dateStr} • ${lesson.type || 'General'}`;
-
     document.getElementById('detailLessonTitle').textContent = 'Студент: ' + lesson.title;
+
+    const completeLessonBtn = document.getElementById('completeLessonBtn');
+    if (completeLessonBtn) {
+        completeLessonBtn.style.display = lesson.status === 'completed' ? 'none' : 'inline-flex';
+    }
+
     const detailsModal = document.getElementById('lessonDetailsModal');
     currentSelectedLesson = lesson;
 
