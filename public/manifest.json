@@ -3,13 +3,13 @@
   "name": "Веб-платформа для управления занятиями английского языка",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "/english-school/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "/english-school/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
@@ -17,22 +17,22 @@
   ],
   "screenshots": [
     {
-      "src": "screenshot-desktop.png",
+      "src": "/english-school/screenshot-desktop.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Главный экран личного кабинета на ПК"
     },
     {
-      "src": "screenshot-mobile.png",
+      "src": "/english-school/screenshot-mobile.png",
       "sizes": "360x640",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Мобильная версия личного кабинета"
     }
   ],
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "/english-school/",
+  "scope": "/english-school/",
   "background_color": "#fbfaf7",
   "theme_color": "#f9dc4a",
   "display": "standalone",
