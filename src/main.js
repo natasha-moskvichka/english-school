@@ -3,17 +3,12 @@ import '../style/main.scss';
 import './components/theme.js';
 import './components/homework.js';
 import {initAuthRole} from "./components/authForm.js";
-import {renderTeacherDashboard} from "./components/teacherDashboard.js";
-import {renderStudentDashboard} from "./components/studentDashboard.js";
-import {renderChat} from "./components/renderChat";
 import {renderDashboardLayout} from "./components/dashboardLayout";
 import {dashboardController} from "./components/dashboardController";
-import { startAdminSession } from "./components/startAdminSession.js";
 
 localStorage.getItem('currentUserId');
 const app = document.getElementById('app');
 const savedUserId = localStorage.getItem('currentUserId');
-
 
 function initLogout() {
     const btnLogout = document.querySelector('.btn--logout');
@@ -113,3 +108,11 @@ async function checkAuth () {
 }
 
 checkAuth();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(() => console.log('SW зарегистрирован'))
+            .catch((err) => console.error('Ошибка SW:', err));
+    });
+}

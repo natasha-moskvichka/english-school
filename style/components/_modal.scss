@@ -133,6 +133,16 @@
   }
 }
 
+.modal__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+
+  @media (max-width: 786px) {
+gap: 4px;
+  }
+}
+
 
 // Анимации для плавности интерфейса
 @keyframes fadeIn {

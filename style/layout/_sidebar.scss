@@ -263,10 +263,12 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
     padding: 6px;
-    background-color: var(--bg-card);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    border: 1px solid var(--border-color);
+    background-color: var(--nav-bg);
+    box-shadow: var(--nav-shadow);
+    border: 1px solid var(--nav-border);
     border-radius: 14px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 
     .nav-item {
       display: flex;

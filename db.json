@@ -8,20 +8,6 @@
       "password": "123"
     },
     {
-      "id": "tch_01",
-      "email": "teacher@test.com",
-      "role": "teacher",
-      "name": "Ольга",
-      "password": "123"
-    },
-    {
-      "name": "Милана",
-      "email": "milana@teacher.com",
-      "password": "1234",
-      "role": "teacher",
-      "id": "pCI4LcjDwHw"
-    },
-    {
       "name": "Ekaterina",
       "email": "ekaterina@student.com",
       "password": "123",
@@ -61,31 +47,17 @@
       "id": "BQV2kEalppo"
     },
     {
-      "name": "Татьяна",
-      "email": "tatyana@teacher.com",
-      "password": "123",
-      "role": "teacher",
-      "id": "Hviq5kVhdnE"
-    },
-    {
       "name": "Anna",
       "email": "anna@student.com",
       "password": "123",
       "level": "B1",
-      "teacherId": "Hviq5kVhdnE",
+      "teacherId": null,
       "defaultLessonTypeId": "General",
       "remainderLessons": "12",
       "role": "student",
       "countLessons": 8,
       "homeworkStatus": "Нет заданий",
       "id": "GuYhNPwT35E"
-    },
-    {
-      "name": "Валентина",
-      "email": "valentina@teacher.com",
-      "password": "123",
-      "role": "teacher",
-      "id": "iVIJnakPHk0"
     },
     {
       "name": "",
@@ -99,6 +71,13 @@
       "countLessons": 8,
       "homeworkStatus": "Нет заданий",
       "id": "ucVscmFbcBM"
+    },
+    {
+      "name": "Ольга",
+      "email": "olga@test.com",
+      "password": "123",
+      "role": "teacher",
+      "id": "3ciVooD-5II"
     }
   ],
   "lessons": [

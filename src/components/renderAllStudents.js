@@ -21,7 +21,7 @@ export function renderAllStudents() {
         <div id="studentsTableBody" class="data-table__content"></div>
     </div>
         <dialog id="addStudentModal">
-        <form id="form-add-student" novalidate>
+            <form id="form-add-student" novalidate>
             <input type="text" name="name" placeholder="Имя студента" required>
             <input type="email" name="email" placeholder="Email">
             <input type="text" name="password" placeholder="Пароль">
@@ -50,13 +50,33 @@ export function renderAllStudents() {
             <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить студента</button>
         </form>
     </dialog>
+    <dialog id="deleteStudentModal">
+        <form id="form-delete-student" novalidate>
+            <input type="text" name="name" required readonly>
+            <span class="data-table__name">Вы точно хотите удалить студента?</span>
+            <div class="modal__actions">
+                <button type="button" id="closeDeleteModalBtn" class="btn btn--secondary">Отменить</button>
+                <button type="button" class="btn btn--danger">Да</button>
+            </div>
+        </form>
+    </dialog>
     </div>
     `
 }
 
 async function initStudentLogic() {
     const studentTableBody = document.getElementById('studentsTableBody');
+    const btnOpenNewStudent = document.getElementById('openStudentModalBtn');
+    const btnCloseNewStudent = document.getElementById('closeStudentModalBtn');
+    const addStudentModal = document.getElementById('addStudentModal');
+    const formAddStudent = document.getElementById('form-add-student');
+
+    const deleteStudentModal = document.getElementById('deleteStudentModal');
+    const formDeleteStudent = document.getElementById('form-delete-student');
+    const btnCloseDeleteModal = document.getElementById('closeDeleteModalBtn');
+
     let editingStudentId = null;
+    let deletingStudentId = null;
 
     const response = await fetch('http://localhost:3000/users');
     const allUsers = await response.json();
@@ -72,74 +92,105 @@ async function initStudentLogic() {
         option.textContent = teacher.name;
 
         teacherSelect.appendChild(option);
-    })
+    });
 
-    studentTableBody.addEventListener('click', async (evt) => {
+    // 1. Клики по кнопкам в таблице (Редактировать / Удалить)
+    studentTableBody.addEventListener('click', (evt) => {
         const editStudentBtn = evt.target.closest('.js-btn__edit');
-            if (editStudentBtn) {
-                    const studentId = editStudentBtn.dataset.id;
-                    const studentToEdit = students.find(student => student.id === studentId);
-                    editingStudentId = studentId;
+        if (editStudentBtn) {
+            const studentId = editStudentBtn.dataset.id;
+            const studentToEdit = students.find(student => student.id === studentId);
+            if (!studentToEdit) return;
 
-                    formAddStudent.elements.name.value = studentToEdit.name || '';
-                    formAddStudent.elements.email.value = studentToEdit.email || '';
-                    formAddStudent.elements.level.value = studentToEdit.level || 'A1';
-                    formAddStudent.elements.teacherId.value = studentToEdit.teacherId || '';
-                    formAddStudent.elements.defaultLessonTypeId.value = studentToEdit.defaultLessonTypeId || 'General';
-                    formAddStudent.elements.remainderLessons.value = studentToEdit.remainderLessons ?? 0;
+            editingStudentId = studentId;
 
-                    addStudentModal.showModal();
-                    return;
-            }
+            formAddStudent.elements.name.value = studentToEdit.name || '';
+            formAddStudent.elements.email.value = studentToEdit.email || '';
+            formAddStudent.elements.level.value = studentToEdit.level || 'A1';
+            formAddStudent.elements.teacherId.value = studentToEdit.teacherId || '';
+            formAddStudent.elements.defaultLessonTypeId.value = studentToEdit.defaultLessonTypeId || 'General';
+            formAddStudent.elements.remainderLessons.value = studentToEdit.remainderLessons ?? 0;
+
+            addStudentModal.showModal();
+            return;
+        }
 
         const deleteStudentBtn = evt.target.closest('.js-btn__delete');
-        if (!deleteStudentBtn) return;
+        if (deleteStudentBtn) {
+            const studentIdDelete = deleteStudentBtn.dataset.id;
+            const studentToDelete = students.find(student => student.id === studentIdDelete);
+            if (!studentToDelete) return;
 
-        if (!confirm('Удалить ученика и его будущие уроки? + сделать окно вместо confirm')) return;
+            deletingStudentId = studentIdDelete;
+            formDeleteStudent.elements.name.value = studentToDelete.name;
+            deleteStudentModal.showModal();
+        }
+    });
 
-        const studentIdDelete = deleteStudentBtn.dataset.id;
+    // 2. Подтверждение удаления студента и его будущих уроков
+    formDeleteStudent.addEventListener('submit', async (evt) => {
+        evt.preventDefault();
+        if (!deletingStudentId) return;
 
         try {
-            const response = await fetch(`http://localhost:3000/users/${studentIdDelete}`, { method: 'DELETE'});
+            const response = await fetch(`http://localhost:3000/users/${deletingStudentId}`, {
+                method: 'DELETE'
+            });
             if (!response.ok) throw new Error('Не удалось удалить');
 
             const responseGet = await fetch('http://localhost:3000/lessons');
             const responseGetJson = await responseGet.json();
 
-            const filteredDeletedStudent = responseGetJson.filter(lesson => lesson.studentId === studentIdDelete && lesson.status === 'scheduled');
-            await Promise.all(filteredDeletedStudent.map(lessonToDelete => fetch(`http://localhost:3000/lessons/${lessonToDelete.id}`, {method: 'DELETE'})))
+            const filteredDeletedStudent = responseGetJson.filter(
+                lesson => lesson.studentId === deletingStudentId && lesson.status === 'scheduled'
+            );
 
-            students = students.filter(std => std.id !== studentIdDelete);
+            await Promise.all(
+                filteredDeletedStudent.map(lessonToDelete =>
+                    fetch(`http://localhost:3000/lessons/${lessonToDelete.id}`, { method: 'DELETE' })
+                )
+            );
+
+            students = students.filter(std => std.id !== deletingStudentId);
             renderRows(students, teachers);
+
+            deletingStudentId = null;
+            formDeleteStudent.reset();
+            deleteStudentModal.close();
         } catch (err) {
             console.log('Ошибка ' + err);
         }
-    })
+    });
 
     renderRows(students, teachers);
 
-    const btnOpenNewStudent = document.getElementById('openStudentModalBtn');
-    const btnCloseNewStudent = document.getElementById('closeStudentModalBtn');
-    const addStudentModal = document.getElementById('addStudentModal');
-    const formAddStudent = document.getElementById('form-add-student');
-
+    // 3. Управление модалками
     btnOpenNewStudent.addEventListener('click', () => {
         editingStudentId = null;
         formAddStudent.reset();
         addStudentModal.showModal();
-    })
+    });
 
     btnCloseNewStudent.addEventListener('click', () => {
+        editingStudentId = null;
+        formAddStudent.reset();
         addStudentModal.close();
-    })
+    });
 
-    formAddStudent.addEventListener('submit',  async(evt) => {
+    btnCloseDeleteModal.addEventListener('click', () => {
+        deletingStudentId = null;
+        formDeleteStudent.reset();
+        deleteStudentModal.close();
+    });
+
+    // 4. Добавление / редактирование студента
+    formAddStudent.addEventListener('submit', async (evt) => {
         evt.preventDefault();
 
         const formData = new FormData(formAddStudent);
         const studentData = Object.fromEntries(formData.entries());
 
-        if (!studentData) return;
+        if (!studentData.name.trim()) return;
 
         if (editingStudentId === null) {
             studentData.role = 'student';
@@ -149,9 +200,7 @@ async function initStudentLogic() {
             try {
                 const response = await fetch('http://localhost:3000/users', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(studentData)
                 });
                 const responseJson = await response.json();
@@ -160,9 +209,7 @@ async function initStudentLogic() {
 
                 formAddStudent.reset();
                 addStudentModal.close();
-
-            }
-            catch (err) {
+            } catch (err) {
                 console.log(err);
             }
         } else {
@@ -172,23 +219,20 @@ async function initStudentLogic() {
                 }
                 const response = await fetch(`http://localhost:3000/users/${editingStudentId}`, {
                     method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(studentData)
-                })
+                });
                 const updatedStudent = await response.json();
-                students = students.map(student => student.id === editingStudentId ? updatedStudent : student);
+                students = students.map(student => (student.id === editingStudentId ? updatedStudent : student));
                 renderRows(students, teachers);
                 editingStudentId = null;
                 formAddStudent.reset();
                 addStudentModal.close();
-            }
-            catch (err) {
-                console.log(err)
+            } catch (err) {
+                console.log(err);
             }
         }
-    })
+    });
 }
 
 function renderRows (studentsList, teacherList) {

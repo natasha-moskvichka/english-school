@@ -1,7 +1,8 @@
 #form-add-student,
 #form-add-teacher,
 #form-add-lesson,
-#form-add-homework {
+#form-add-homework,
+#form-delete-teacher {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -39,6 +40,10 @@ dialog {
 
     &::placeholder {
       color: var(--text-muted);
+    }
+
+    &[readonly] {
+      opacity: .5;
     }
 
     @media (max-width: 768px) {
