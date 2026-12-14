@@ -1,14 +1,12 @@
-//import '../style/style.scss';
 import '../style/main.scss';
 import './components/theme.js';
 import './components/homework.js';
-import {initAuthRole} from "./components/authForm.js";
-import {renderDashboardLayout} from "./components/dashboardLayout";
-import {dashboardController} from "./components/dashboardController";
+import { initAuthRole } from "./components/authForm.js";
+import { renderDashboardLayout } from "./components/dashboardLayout";
+import { dashboardController } from "./components/dashboardController";
+import { supabase } from "./supabase.js";
 
-localStorage.getItem('currentUserId');
 const app = document.getElementById('app');
-const savedUserId = localStorage.getItem('currentUserId');
 
 function initLogout() {
     const btnLogout = document.querySelector('.btn--logout');
@@ -18,7 +16,7 @@ function initLogout() {
             localStorage.removeItem('currentUserId');
             app.innerHTML = '';
             showAuthPage();
-        })
+        });
     }
 }
 
@@ -30,18 +28,19 @@ function showAuthPage() {
     authForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         const inputEmail = document.getElementById('auth-email');
-        const inputEmailValue = inputEmail.value;
+        const inputEmailValue = inputEmail.value.trim();
 
         try {
-            const link = await fetch(`http://localhost:3000/users?email=${inputEmailValue}`);
-            if (!link.ok) {
-                throw new Error ("error");
+            const { data: usersList, error } = await supabase
+                .from('users')
+                .select('*')
+                .eq('email', inputEmailValue);
+
+            if (error) {
+                throw error;
             }
 
-            const usersList = await link.json();
-            console.log(usersList);
-
-            if (usersList.length === 0) {
+            if (!usersList || usersList.length === 0) {
                 const authFormError = document.querySelector('.auth-form__message');
                 authFormError.classList.add("auth-form__error");
                 authFormError.textContent = 'Неверный email. Пожалуйста, проверьте правильность ввода';
@@ -50,61 +49,51 @@ function showAuthPage() {
                 const inputPassword = document.getElementById('auth-password');
                 const inputPasswordValue = inputPassword.value;
 
-                    if (inputPasswordValue !== findUser.password) {
-                        const authFormError = document.querySelector('.auth-form__message');
-                        authFormError.classList.add("auth-form__error");
-                        authFormError.textContent = 'Неверный пароль. Пожалуйста, проверьте правильность ввода';
-                        return;
-                    }
+                if (inputPasswordValue !== findUser.password) {
+                    const authFormError = document.querySelector('.auth-form__message');
+                    authFormError.classList.add("auth-form__error");
+                    authFormError.textContent = 'Неверный пароль. Пожалуйста, проверьте правильность ввода';
+                    return;
+                }
 
                 localStorage.setItem('currentUserId', findUser.id);
                 checkAuth();
-                 }
+            }
 
         } catch (error) {
-            console.log('Ошибка' + error);
+            console.log('Ошибка: ', error);
         }
-    })
+    });
 }
 
-async function checkAuth () {
-
+async function checkAuth() {
     const savedUserId = localStorage.getItem('currentUserId');
 
     if (!savedUserId) {
         showAuthPage();
         return;
     }
-        localStorage.getItem('currentUserId');
-        const app = document.getElementById('app');
 
-        try {
-            const link = await fetch(`http://localhost:3000/users/${savedUserId}`);
+    try {
+        const { data: findUser, error } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', savedUserId)
+            .single();
 
-            if (!link.ok) {
-                throw new Error ("Пользователь не найден на сервере");
-            }
-
-            const findUser = await link.json();
-            app.innerHTML = renderDashboardLayout(findUser);
-            initLogout();
-
-               /* if (findUser.role === 'student') {
-                    renderChat(findUser.role);
-                } else if (findUser.role === 'teacher') {
-                    renderChat(findUser.role);
-                } else if (findUser.role === 'admin') {
-                    console.log('admin')
-                }*/
-            dashboardController(findUser);
-            initLogout();
-
-        } catch (error) {
-            console.log('Ошибка' + error);
-            localStorage.removeItem('currentUserId');
-
-            showAuthPage();
+        if (error || !findUser) {
+            throw new Error("Пользователь не найден на сервере");
         }
+
+        app.innerHTML = renderDashboardLayout(findUser);
+        dashboardController(findUser);
+        initLogout();
+
+    } catch (error) {
+        console.log('Ошибка: ', error);
+        localStorage.removeItem('currentUserId');
+        showAuthPage();
+    }
 }
 
 checkAuth();
