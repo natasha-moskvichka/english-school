@@ -1,21 +1,23 @@
-export function renderAllTeachers () {
+import { supabase } from '../supabase.js';
+
+export function renderAllTeachers() {
     setTimeout(() => initTeacherLogic(), 0);
     return `
 <div class="container">
     <div class="dashboard__section-header">
         <h4 class="dashboard__section-title">Все Учителя</h4>
         <button type="button" id="openTeacherModalBtn" class="btn btn--primary btn__add-yellow btn--fab">
-        <svg width="20" height="20" aria-hidden="true">
-                    <use href="./fonts/sprite.svg#add"></use>
-                </svg>
+            <svg width="20" height="20" aria-hidden="true">
+                <use href="./fonts/sprite.svg#add"></use>
+            </svg>
         </button>
     </div>
     <div class="data-table">
         <div class="data-table__header">
-        <div>Студенты</div>
-        <div>Учителя</div>
-        <div>Действия</div>
-    </div>
+            <div>Студенты</div>
+            <div>Учителя</div>
+            <div>Действия</div>
+        </div>
         <div id="teachersTableBody" class="data-table__content"></div>
     </div>
     <dialog id="addTeacherModal">
@@ -33,15 +35,15 @@ export function renderAllTeachers () {
             <span class="data-table__name">Вы точно хотите удалить преподавателя?</span>
             <div class="modal__actions">
                 <button type="button" id="closeDeleteModalBtn" class="btn btn--secondary">Отменить</button>
-                <button type="button" class="btn btn--danger">Да</button>
+                <button type="submit" class="btn btn--danger">Да</button>
             </div>
         </form>
     </dialog>
 </div>
-    `
+    `;
 }
 
-async function initTeacherLogic () {
+async function initTeacherLogic() {
     const teachersTableBody = document.getElementById('teachersTableBody');
     const addTeacherModal = document.getElementById('addTeacherModal');
     const deleteTeacherModal = document.getElementById('deleteTeacherModal');
@@ -55,28 +57,37 @@ async function initTeacherLogic () {
     let editingTeacherId = null;
     let deletingTeacherId = null;
 
-    const responseUsers = await fetch('http://localhost:3000/users');
-    const responseJson = await responseUsers.json();
+    // 1. Загружаем всех пользователей из Supabase
+    const { data: responseJson, error } = await supabase
+        .from('users')
+        .select('*');
+
+    if (error) {
+        console.error('Ошибка загрузки пользователей:', error);
+        return;
+    }
 
     let teachers = responseJson.filter(user => user.role === 'teacher');
-    const students = responseJson.filter(user => user.role === 'student');
+    let students = responseJson.filter(user => user.role === 'student');
 
     renderTeacherRow(teachers, students);
 
-    teachersTableBody.addEventListener('click', async (evt) => {
+    // 2. Клики по кнопкам в таблице
+    teachersTableBody.addEventListener('click', (evt) => {
         const editTeacherBtn = evt.target.closest('.js-btn__edit');
         if (editTeacherBtn) {
-                const teacherId = editTeacherBtn.dataset.id;
-                const teacherToEdit = teachers.find(teacher => teacher.id === teacherId);
-                if (!teacherToEdit) return;
+            const teacherId = editTeacherBtn.dataset.id;
+            const teacherToEdit = teachers.find(teacher => teacher.id === teacherId);
+            if (!teacherToEdit) return;
 
-                editingTeacherId = teacherId;
-                formAddTeacher.elements.name.value = teacherToEdit.name || '';
-                formAddTeacher.elements.email.value = teacherToEdit.email || '';
+            editingTeacherId = teacherId;
+            formAddTeacher.elements.name.value = teacherToEdit.name || '';
+            formAddTeacher.elements.email.value = teacherToEdit.email || '';
+            formAddTeacher.elements.password.value = '';
 
-                addTeacherModal.showModal();
-                return;
-            }
+            addTeacherModal.showModal();
+            return;
+        }
 
         const deleteTeacherBtn = evt.target.closest('.js-btn__delete');
         if (deleteTeacherBtn) {
@@ -87,36 +98,46 @@ async function initTeacherLogic () {
             deletingTeacherId = teacherIdDelete;
             formDeleteTeacher.elements.name.value = teacherToDelete.name;
             deleteTeacherModal.showModal();
-            }
+        }
     });
 
+    // 3. Подтверждение удаления преподавателя
     formDeleteTeacher.addEventListener('submit', async (evt) => {
         evt.preventDefault();
         if (!deletingTeacherId) return;
 
         try {
-            const response = await fetch (`http://localhost:3000/users/${deletingTeacherId}`, {
-                method: 'DELETE'});
-            if (!response.ok) throw new Error('Не удалось удалить');
+            // Удаляем преподавателя
+            const { error: deleteError } = await supabase
+                .from('users')
+                .delete()
+                .eq('id', deletingTeacherId);
 
-            const teacherStudents = students.filter(student => student.teacherId === deletingTeacherId);
+            if (deleteError) throw deleteError;
 
-            await Promise.all(teacherStudents.map(std => fetch(`http://localhost:3000/users/${std.id}`, {
-                method: 'PATCH',
-                headers:  { 'Content-Type': 'application/json' },
-                body: JSON.stringify({teacherId: null})
-            })))
+            // Отвязываем всех его студентов одним запросом
+            const { error: updateError } = await supabase
+                .from('users')
+                .update({ teacherId: null })
+                .eq('teacherId', deletingTeacherId);
 
+            if (updateError) throw updateError;
+
+            students = students.map(std =>
+                std.teacherId === deletingTeacherId ? { ...std, teacherId: null } : std
+            );
             teachers = teachers.filter(tchr => tchr.id !== deletingTeacherId);
+
             renderTeacherRow(teachers, students);
             deletingTeacherId = null;
             formDeleteTeacher.reset();
             deleteTeacherModal.close();
         } catch (err) {
-            console.log('Ошибка: ' + err);
+            console.error('Ошибка при удалении:', err);
         }
     });
 
+    // 4. Добавление / редактирование преподавателя
     formAddTeacher.addEventListener('submit', async (evt) => {
         evt.preventDefault();
 
@@ -127,23 +148,31 @@ async function initTeacherLogic () {
 
         try {
             if (editingTeacherId) {
-                // Редактируем существующего
-                const response = await fetch(`http://localhost:3000/users/${editingTeacherId}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(teacherData)
-                });
-                const updatedTeacher = await response.json();
+                if (!teacherData.password) {
+                    delete teacherData.password;
+                }
+
+                const { data: updatedTeacher, error: updateError } = await supabase
+                    .from('users')
+                    .update(teacherData)
+                    .eq('id', editingTeacherId)
+                    .select()
+                    .single();
+
+                if (updateError) throw updateError;
+
                 teachers = teachers.map(t => (t.id === editingTeacherId ? updatedTeacher : t));
             } else {
-                // Создаём нового
                 teacherData.role = 'teacher';
-                const response = await fetch('http://localhost:3000/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(teacherData)
-                });
-                const createdTeacher = await response.json();
+
+                const { data: createdTeacher, error: insertError } = await supabase
+                    .from('users')
+                    .insert([teacherData])
+                    .select()
+                    .single();
+
+                if (insertError) throw insertError;
+
                 teachers.push(createdTeacher);
             }
 
@@ -156,6 +185,7 @@ async function initTeacherLogic () {
         }
     });
 
+    // 5. Управление модалками
     btnOpenNewTeacher.addEventListener('click', () => {
         editingTeacherId = null;
         formAddTeacher.reset();
@@ -175,12 +205,11 @@ async function initTeacherLogic () {
     });
 }
 
-function renderTeacherRow (teachersList, studentsList) {
+function renderTeacherRow(teachersList, studentsList) {
     const teachersTableBody = document.getElementById('teachersTableBody');
 
     const rowsHtml = teachersList.map(teacher => {
         const myStudents = studentsList.filter(student => student.teacherId === teacher.id);
-        const studentCount = myStudents.length + ' ученик';
         const studentsLabel = formatStudentsCount(myStudents.length);
         const initials = getInitials(teacher.name);
 

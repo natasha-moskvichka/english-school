@@ -1,13 +1,16 @@
+import { supabase } from '../supabase.js';
+
 export function renderAllStudents() {
     setTimeout(() => initStudentLogic(), 0);
     return `
     <div class="container">
         <div class="dashboard__section-header">
             <h4 class="dashboard__section-title">Все студенты</h4>
-           <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow btn--fab">
-           <svg width="20" height="20" aria-hidden="true">
+            <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow btn--fab">
+                <svg width="20" height="20" aria-hidden="true">
                     <use href="./fonts/sprite.svg#add"></use>
-                </svg></button>
+                </svg>
+            </button>
         </div>
         <div class="data-table">
             <div class="data-table__header">
@@ -18,15 +21,16 @@ export function renderAllStudents() {
                 <div>Действия</div>
             </div>
     
-        <div id="studentsTableBody" class="data-table__content"></div>
-    </div>
+            <div id="studentsTableBody" class="data-table__content"></div>
+        </div>
+
         <dialog id="addStudentModal">
             <form id="form-add-student" novalidate>
-            <input type="text" name="name" placeholder="Имя студента" required>
-            <input type="email" name="email" placeholder="Email">
-            <input type="text" name="password" placeholder="Пароль">
-            
-             <select name="level" id="level-select">
+                <input type="text" name="name" placeholder="Имя студента" required>
+                <input type="email" name="email" placeholder="Email">
+                <input type="text" name="password" placeholder="Пароль">
+                
+                <select name="level" id="level-select">
                     <option value="A1">A1</option>
                     <option value="A2">A2</option>
                     <option value="B1">B1</option>
@@ -46,22 +50,23 @@ export function renderAllStudents() {
                 </select>
                 
                 <input type="number" name="remainderLessons" value="8" placeholder="Кол-во уроков">
-            <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
-            <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить студента</button>
-        </form>
-    </dialog>
-    <dialog id="deleteStudentModal">
-        <form id="form-delete-student" novalidate>
-            <input type="text" name="name" required readonly>
-            <span class="data-table__name">Вы точно хотите удалить студента?</span>
-            <div class="modal__actions">
-                <button type="button" id="closeDeleteModalBtn" class="btn btn--secondary">Отменить</button>
-                <button type="button" class="btn btn--danger">Да</button>
-            </div>
-        </form>
-    </dialog>
+                <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
+                <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить студента</button>
+            </form>
+        </dialog>
+
+        <dialog id="deleteStudentModal">
+            <form id="form-delete-student" novalidate>
+                <input type="text" name="name" required readonly>
+                <span class="data-table__name">Вы точно хотите удалить студента?</span>
+                <div class="modal__actions">
+                    <button type="button" id="closeDeleteModalBtn" class="btn btn--secondary">Отменить</button>
+                    <button type="submit" class="btn btn--danger">Да</button>
+                </div>
+            </form>
+        </dialog>
     </div>
-    `
+    `;
 }
 
 async function initStudentLogic() {
@@ -78,8 +83,15 @@ async function initStudentLogic() {
     let editingStudentId = null;
     let deletingStudentId = null;
 
-    const response = await fetch('http://localhost:3000/users');
-    const allUsers = await response.json();
+    // 1. Загружаем всех пользователей из Supabase
+    const { data: allUsers, error } = await supabase
+        .from('users')
+        .select('*');
+
+    if (error) {
+        console.error('Ошибка загрузки пользователей:', error);
+        return;
+    }
 
     let students = allUsers.filter(student => student.role === 'student');
     const teachers = allUsers.filter(teacher => teacher.role === 'teacher');
@@ -94,7 +106,7 @@ async function initStudentLogic() {
         teacherSelect.appendChild(option);
     });
 
-    // 1. Клики по кнопкам в таблице (Редактировать / Удалить)
+    // 2. Клики по кнопкам в таблице (Редактировать / Удалить)
     studentTableBody.addEventListener('click', (evt) => {
         const editStudentBtn = evt.target.closest('.js-btn__edit');
         if (editStudentBtn) {
@@ -106,6 +118,7 @@ async function initStudentLogic() {
 
             formAddStudent.elements.name.value = studentToEdit.name || '';
             formAddStudent.elements.email.value = studentToEdit.email || '';
+            formAddStudent.elements.password.value = '';
             formAddStudent.elements.level.value = studentToEdit.level || 'A1';
             formAddStudent.elements.teacherId.value = studentToEdit.teacherId || '';
             formAddStudent.elements.defaultLessonTypeId.value = studentToEdit.defaultLessonTypeId || 'General';
@@ -127,29 +140,28 @@ async function initStudentLogic() {
         }
     });
 
-    // 2. Подтверждение удаления студента и его будущих уроков
+    // 3. Подтверждение удаления студента и его будущих уроков
     formDeleteStudent.addEventListener('submit', async (evt) => {
         evt.preventDefault();
         if (!deletingStudentId) return;
 
         try {
-            const response = await fetch(`http://localhost:3000/users/${deletingStudentId}`, {
-                method: 'DELETE'
-            });
-            if (!response.ok) throw new Error('Не удалось удалить');
+            // Удаляем студента
+            const { error: deleteUserError } = await supabase
+                .from('users')
+                .delete()
+                .eq('id', deletingStudentId);
 
-            const responseGet = await fetch('http://localhost:3000/lessons');
-            const responseGetJson = await responseGet.json();
+            if (deleteUserError) throw deleteUserError;
 
-            const filteredDeletedStudent = responseGetJson.filter(
-                lesson => lesson.studentId === deletingStudentId && lesson.status === 'scheduled'
-            );
+            // Удаляем его будущие (scheduled) уроки одним запросом
+            const { error: deleteLessonsError } = await supabase
+                .from('lessons')
+                .delete()
+                .eq('studentId', deletingStudentId)
+                .eq('status', 'scheduled');
 
-            await Promise.all(
-                filteredDeletedStudent.map(lessonToDelete =>
-                    fetch(`http://localhost:3000/lessons/${lessonToDelete.id}`, { method: 'DELETE' })
-                )
-            );
+            if (deleteLessonsError) throw deleteLessonsError;
 
             students = students.filter(std => std.id !== deletingStudentId);
             renderRows(students, teachers);
@@ -158,13 +170,13 @@ async function initStudentLogic() {
             formDeleteStudent.reset();
             deleteStudentModal.close();
         } catch (err) {
-            console.log('Ошибка ' + err);
+            console.error('Ошибка при удалении:', err);
         }
     });
 
     renderRows(students, teachers);
 
-    // 3. Управление модалками
+    // 4. Управление модалками
     btnOpenNewStudent.addEventListener('click', () => {
         editingStudentId = null;
         formAddStudent.reset();
@@ -183,7 +195,7 @@ async function initStudentLogic() {
         deleteStudentModal.close();
     });
 
-    // 4. Добавление / редактирование студента
+    // 5. Добавление / редактирование студента
     formAddStudent.addEventListener('submit', async (evt) => {
         evt.preventDefault();
 
@@ -192,44 +204,54 @@ async function initStudentLogic() {
 
         if (!studentData.name.trim()) return;
 
+        // Приводим типы полей под схему БД
+        studentData.remainderLessons = Number(studentData.remainderLessons) || 0;
+        studentData.teacherId = studentData.teacherId || null;
+
         if (editingStudentId === null) {
             studentData.role = 'student';
-            studentData.countLessons = Number(studentData.remainderLessons) || 0;
+            studentData.countLessons = studentData.remainderLessons;
             studentData.homeworkStatus = 'Нет заданий';
 
             try {
-                const response = await fetch('http://localhost:3000/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(studentData)
-                });
-                const responseJson = await response.json();
-                students.push(responseJson);
+                const { data: createdStudent, error: insertError } = await supabase
+                    .from('users')
+                    .insert([studentData])
+                    .select()
+                    .single();
+
+                if (insertError) throw insertError;
+
+                students.push(createdStudent);
                 renderRows(students, teachers);
 
                 formAddStudent.reset();
                 addStudentModal.close();
             } catch (err) {
-                console.log(err);
+                console.error('Ошибка добавления:', err);
             }
         } else {
             try {
                 if (!studentData.password) {
                     delete studentData.password;
                 }
-                const response = await fetch(`http://localhost:3000/users/${editingStudentId}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(studentData)
-                });
-                const updatedStudent = await response.json();
+
+                const { data: updatedStudent, error: updateError } = await supabase
+                    .from('users')
+                    .update(studentData)
+                    .eq('id', editingStudentId)
+                    .select()
+                    .single();
+
+                if (updateError) throw updateError;
+
                 students = students.map(student => (student.id === editingStudentId ? updatedStudent : student));
                 renderRows(students, teachers);
                 editingStudentId = null;
                 formAddStudent.reset();
                 addStudentModal.close();
             } catch (err) {
-                console.log(err);
+                console.error('Ошибка обновления:', err);
             }
         }
     });
