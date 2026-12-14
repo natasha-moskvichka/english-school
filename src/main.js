@@ -111,7 +111,7 @@ checkAuth();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
+        navigator.serviceWorker.register('./sw.js')
             .then(() => console.log('SW зарегистрирован'))
             .catch((err) => console.error('Ошибка SW:', err));
     });
