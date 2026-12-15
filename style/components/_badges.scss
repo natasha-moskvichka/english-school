@@ -15,6 +15,12 @@
   color: var(--text-secondary);
 }
 
+.badge {
+  @media (max-width: 768px) {
+    width: fit-content;
+  }
+}
+
 .badge--neutral {
   background-color: var(--bg-subtle);
   color: var(--text-secondary);

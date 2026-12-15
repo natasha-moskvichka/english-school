@@ -338,12 +338,17 @@
 
   .data-table__cell-main {
     grid-area: main;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .data-table__cell-balance {
     grid-area: balance;
-    justify-self: end;
-    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-end;
   }
 
   .data-table__cell-teacher {

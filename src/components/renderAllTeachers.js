@@ -22,17 +22,17 @@ export function renderAllTeachers() {
     </div>
     <dialog id="addTeacherModal">
         <form id="form-add-teacher" novalidate>
-            <input type="text" name="name" placeholder="Имя преподавателя" required>
+            <input type="text" name="name" placeholder="Имя учителя" required>
             <input type="email" name="email" placeholder="Email">
             <input type="text" name="password" placeholder="Пароль">
             <button type="button" id="closeTeacherModalBtn" class="btn btn--logout">Отменить</button>
-            <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить преподавателя</button>
+            <button type="submit" class="btn btn--primary btn__add-yellow">Сохранить учителя</button>
         </form>
     </dialog>
     <dialog id="deleteTeacherModal">
         <form id="form-delete-teacher" novalidate>
             <input type="text" name="name" required readonly>
-            <span class="data-table__name">Вы точно хотите удалить преподавателя?</span>
+            <span class="data-table__name">Вы точно хотите удалить учителя?</span>
             <div class="modal__actions">
                 <button type="button" id="closeDeleteModalBtn" class="btn btn--secondary">Отменить</button>
                 <button type="submit" class="btn btn--danger">Да</button>

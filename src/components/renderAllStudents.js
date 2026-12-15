@@ -40,7 +40,7 @@ export function renderAllStudents() {
                 </select>
         
                 <select name="teacherId" id="teacher-select" required>
-                    <option value="">Выберите преподавателя...</option>
+                    <option value="">Выберите учителя...</option>
                 </select>
                 
                 <select name="defaultLessonTypeId" id="lesson-type-select">

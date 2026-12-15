@@ -19,7 +19,7 @@ export function generateTeacherDetails() {
             </select>
     
             <select name="teacherId" id="teacher-select" required>
-                <option value="">Выберите преподавателя...</option>
+                <option value="">Выберите учителя...</option>
             </select>
             
             <select name="defaultLessonTypeId" id="lesson-type-select">
@@ -50,7 +50,7 @@ async function initTeacherLogic() {
         .eq('role', 'teacher');
 
     if (error) {
-        console.error('Ошибка загрузки преподавателей:', error);
+        console.error('Ошибка загрузки учителей:', error);
         return;
     }
 
