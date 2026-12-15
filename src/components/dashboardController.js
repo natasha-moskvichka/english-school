@@ -1,14 +1,15 @@
 import { studentHW } from "./studentHW.js";
 import { teacherStudents } from "./teacherStudents.js";
-import {renderSchedule} from "./schedule.js";
+import { renderSchedule } from "./schedule.js";
 import { renderChat } from "./renderChat.js";
 import { TABS_CONFIG } from "./tabsConfig.js";
 import { startAdminSession } from "./startAdminSession.js";
-import {generateTeacherDetails} from "./generateTeacherDetails.js";
-import {renderAllStudents} from "./renderAllStudents.js";
-import {renderAllTeachers} from "./renderAllTeachers.js";
-import {renderAdminFinance} from "./adminFinance.js";
-import {renderStudentDashboard} from "./studentDashboard.js";
+import { generateTeacherDetails } from "./generateTeacherDetails.js";
+import { renderAllStudents } from "./renderAllStudents.js";
+import { renderAllTeachers } from "./renderAllTeachers.js";
+import { renderAdminFinance } from "./adminFinance.js";
+import { renderStudentDashboard } from "./studentDashboard.js";
+import { supabase } from "../supabase.js";
 
 const SCREEN_MAP = {
     /*'student-home': renderStudentHome,*/
@@ -18,31 +19,41 @@ const SCREEN_MAP = {
     'chat': renderChat,
     'admin': startAdminSession,
     'allTeachers': renderAllTeachers,
-  /*  'allTeachers': generateTeacherDetails,*/
+    /* 'allTeachers': generateTeacherDetails,*/
     'allStudents': renderAllStudents,
     'finance': renderAdminFinance,
     'schedule-student': renderStudentDashboard
-}
+};
 
-export function dashboardController (userData) {
+export function dashboardController(userData) {
     const mainContent = document.querySelector('.main-content');
     const navContainer = document.querySelector('.sidebar__nav');
+    if (!navContainer || !mainContent) return;
+
     const unReadMsg = navContainer.querySelector('[data-module="chat"]');
 
-    async function checkUnreadMessages(userData) {
-        const response = await fetch('http://localhost:3000/messages');
-        const messageText = await response.json();
-        const filteredMessage = messageText.filter(text => text.isRead === false && (text.studentId === userData.id || text.teacherId === userData.id));
-        const otherMsg = filteredMessage.filter(msg => msg.senderId !== userData.id);
+    async function checkUnreadMessages(currentUser) {
+        if (!unReadMsg) return;
 
-        if (otherMsg.length > 0) {
-            unReadMsg.classList.add('has-unread');
+        try {
+            const { data: unreadMessages, error } = await supabase
+                .from('messages')
+                .select('id')
+                .eq('isRead', false)
+                .or(`studentId.eq.${currentUser.id},teacherId.eq.${currentUser.id}`)
+                .neq('senderId', currentUser.id);
+
+            if (error) throw error;
+
+            if (unreadMessages && unreadMessages.length > 0) {
+                unReadMsg.classList.add('has-unread');
+            }
+        } catch (err) {
+            console.error('Ошибка проверки непрочитанных сообщений:', err);
         }
     }
 
     checkUnreadMessages(userData);
-
-    if (!navContainer || !mainContent) return;
 
     const roleTabs = TABS_CONFIG[userData.role] || [];
     const firstTabId = roleTabs[0]?.id;
@@ -57,12 +68,12 @@ export function dashboardController (userData) {
         event.preventDefault();
 
         const moduleId = clickedTab.dataset.module;
-        const renderFn = SCREEN_MAP[moduleId]; // Достали функцию из карты
+        const renderFn = SCREEN_MAP[moduleId];
         if (renderFn) {
             navContainer.querySelectorAll('.nav-item').forEach(tab => tab.classList.remove('active'));
             clickedTab.classList.add('active');
 
             mainContent.innerHTML = renderFn(userData);
         }
-    })
+    });
 }

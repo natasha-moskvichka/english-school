@@ -1,13 +1,15 @@
+import { supabase } from '../supabase.js';
+
 export function generateTeacherDetails() {
     setTimeout(() => initTeacherLogic(), 0);
     return `
     <div class="add-students-grid">
         <form id="add-student-form">
             <input type="text" name="name" required placeholder="Name...">
-            <input type="email" name="email" required  placeholder="Email...">
+            <input type="email" name="email" required placeholder="Email...">
             <input type="password" name="password" required placeholder="Password...">
             
-            <select name="" id="level-select">
+            <select name="level" id="level-select">
                 <option value="A1">A1</option>
                 <option value="A2">A2</option>
                 <option value="B1">B1</option>
@@ -16,11 +18,11 @@ export function generateTeacherDetails() {
                 <option value="C2">C2</option>
             </select>
     
-            <select name="" id="teacher-select" required>
+            <select name="teacherId" id="teacher-select" required>
                 <option value="">Выберите преподавателя...</option>
             </select>
             
-            <select name="" id="lesson-type-select">
+            <select name="defaultLessonTypeId" id="lesson-type-select">
                 <option value="General">General</option>
                 <option value="Ielts">IELTS</option>
                 <option value="Speaking Club">Speaking Club</option>
@@ -34,25 +36,33 @@ export function generateTeacherDetails() {
         </form>
         <div class="teachers-list"></div>
     </div>
-    `
+    `;
 }
 
 async function initTeacherLogic() {
-   const teacherSelect = document.getElementById('teacher-select');
-
-    const response = await fetch('http://localhost:3000/users?role=teacher');
-    const allTeachers = await response.json();
+    const teacherSelect = document.getElementById('teacher-select');
     const teacherList = document.querySelector('.teachers-list');
+    if (!teacherSelect || !teacherList) return;
 
-    allTeachers.forEach(teacher => {
+    const { data: allTeachers, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('role', 'teacher');
+
+    if (error) {
+        console.error('Ошибка загрузки преподавателей:', error);
+        return;
+    }
+
+    (allTeachers || []).forEach(teacher => {
         const option = document.createElement('option');
         option.value = teacher.id;
         option.textContent = teacher.name;
 
         teacherSelect.appendChild(option);
-    })
+    });
 
-    teacherList.innerHTML = allTeachers.map(teacher => {
+    teacherList.innerHTML = (allTeachers || []).map(teacher => {
         return `<div class="student-card">
             <div class="student-card__header">
                 <div class="student-card__user-info">
@@ -63,11 +73,10 @@ async function initTeacherLogic() {
                 </div>
             </div>
         </div>
-        `
+        `;
     }).join('');
 
     const form = document.getElementById('add-student-form');
-    console.log(form)
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
 
@@ -76,24 +85,31 @@ async function initTeacherLogic() {
         const inputPassword = form.querySelector('input[name="password"]').value.trim();
         const inputLevel = form.querySelector('#level-select').value.trim();
         const teacher = form.querySelector('#teacher-select').value.trim();
+        const lessonType = form.querySelector('#lesson-type-select').value.trim();
 
-        const newStudent = {name: inputName, email: inputEmail, password: inputPassword, level: inputLevel, teacherId: teacher, role: "student", countLessons: 0, remainderLessons: 8, homeworkStatus: "Нет заданий"};
+        const newStudent = {
+            name: inputName,
+            email: inputEmail,
+            password: inputPassword,
+            level: inputLevel,
+            teacherId: teacher || null,
+            defaultLessonTypeId: lessonType,
+            role: 'student',
+            countLessons: 0,
+            remainderLessons: 8,
+            homeworkStatus: 'Нет заданий'
+        };
 
-        const response = await fetch('http://localhost:3000/users', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(newStudent)
-        })
+        const { error: insertError } = await supabase
+            .from('users')
+            .insert([newStudent]);
 
-        if (!response.ok) {
-            console.log('Данные не добавились!');
+        if (insertError) {
+            console.error('Данные не добавились:', insertError);
             return;
         }
+
         form.reset();
-        console.log("Сделать плашку для админа, что Ученик успешно добавлен в базу!")
-
-    })
-
+        console.log('Ученик успешно добавлен в базу!');
+    });
 }
