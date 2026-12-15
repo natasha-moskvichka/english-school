@@ -28,7 +28,7 @@ export function generateTeacherDetails() {
                 <option value="Speaking Club">Speaking Club</option>
             </select>
     
-            <button type="submit">
+            <button type="submit" aria-label="Добавить учителя">
                 <svg width="20" height="20" aria-hidden="true">
                     <use href="./fonts/sprite.svg#add"></use>
                 </svg>

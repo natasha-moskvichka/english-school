@@ -55,10 +55,10 @@ export function renderDashboardLayout(userData) {
             
             <!-- Нижняя панель действий -->
             <div class="sidebar__footer">
-                <button class="btn btn--transparent" id="themeToggle" type="button">
+                <button class="btn btn--transparent" id="themeToggle" type="button" aria-label="Переключить тему">
                      <svg width="20" height="20"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
                 </button>
-                <button class="btn btn--logout logout-btn" type="button">
+                <button class="btn btn--logout logout-btn" type="button" aria-label="Выйти из аккаунта">
                     <svg width="20" height="20" ><use href="./fonts/sprite.svg#logout"></use></svg>
                 </button>
             </div>

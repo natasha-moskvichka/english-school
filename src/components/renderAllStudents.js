@@ -6,7 +6,7 @@ export function renderAllStudents() {
     <div class="container">
         <div class="dashboard__section-header">
             <h4 class="dashboard__section-title">Все студенты</h4>
-            <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow btn--fab">
+            <button type="button" id="openStudentModalBtn" class="btn btn--primary btn__add-yellow btn--fab" aria-label="Добавить студента">
                 <svg width="20" height="20" aria-hidden="true">
                     <use href="./fonts/sprite.svg#add"></use>
                 </svg>

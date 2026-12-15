@@ -16,17 +16,17 @@ export function renderSchedule(userData) {
     setTimeout(() => initScheduleLogic(userData), 0);
 
     const adminControls = userData.role === 'admin' ? `
-        <select id="teacherFilter" class="schedule__select">
+        <select id="teacherFilter" class="schedule__select" aria-label="Фильтр по учителям">
             <option value="all">Все Учителя</option>
         </select>
         
-        <select id="studentFilter" class="schedule__select">
+        <select id="studentFilter" class="schedule__select" aria-label="Фильтр по студентам">
             <option value="all">Все студенты</option>
         </select>
     ` : '';
 
     const mobileAddBtn = userData.role === 'admin' ? `
-        <button type="button" id="mobileAddLessonBtn" class="btn btn--primary btn--fab fab-btn--mobile-only" title="Добавить урок">
+        <button type="button" id="mobileAddLessonBtn" class="btn btn--primary btn--fab fab-btn--mobile-only" aria-label="Добавить урок">
             ${renderIcon('add', 20)}
         </button>
     ` : '';
@@ -39,11 +39,11 @@ export function renderSchedule(userData) {
             <div class="schedule__controls">
                 ${adminControls}
                 <div class="schedule__nav">
-                    <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
+                    <button type="button" id="prevWeekBtn" class="schedule__nav-btn" aria-label="Переключить на предыдущую неделю"> 
                         ${renderIcon('arrow-left', 24)}
                     </button>
                     <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
-                    <button type="button" id="nextWeekBtn" class="schedule__nav-btn">
+                    <button type="button" id="nextWeekBtn" class="schedule__nav-btn" aria-label="Переключить на следующую неделю">
                         ${renderIcon('arrow-right', 24)}
                     </button>
                 </div>

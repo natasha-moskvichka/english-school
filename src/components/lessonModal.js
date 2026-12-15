@@ -28,7 +28,7 @@ export function generateLessonModal() {
         <div class="lesson-details">
             <div class="lesson-details__header">
                 <h4 class="lesson-details__title" id="detailLessonTitle"></h4>
-                <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть">✕</button>
+                <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть окно">✕</button>
             </div>
         
             <div class="lesson-details__body">

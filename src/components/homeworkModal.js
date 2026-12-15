@@ -48,7 +48,7 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
             <div class="modal-card">
                 <div class="modal-card__header">
                     <h3>Домашнее задание для: ${student.name}</h3>
-                    <button type="button" class="btn close-modal-btn">✕</button>
+                    <button type="button" class="btn close-modal-btn" aria-label="Закрыть окно">✕</button>
                 </div>
                 <div class="modal-card__body">
                     <!-- Форма для нового ДЗ -->
