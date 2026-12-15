@@ -261,11 +261,8 @@ function renderRows (studentsList, teacherList) {
     const studentTableBody = document.getElementById('studentsTableBody');
 
     const currentStudents = studentsList.map(currentStudent => {
-
         let keyTeacherId = currentStudent.teacherId;
-        console.log(keyTeacherId)
         const currentTeacher = teacherList.find(teacher => teacher.id === keyTeacherId);
-        const teachers = teacherList.filter(teacher => teacher.role === 'teacher');
 
         const teacherName = currentTeacher ? currentTeacher.name : 'Учитель не назначен';
         const balance = currentStudent.remainderLessons || 0;

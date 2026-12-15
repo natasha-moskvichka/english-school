@@ -1,10 +1,7 @@
 import { studentHW } from "./studentHW.js";
 import { teacherStudents } from "./teacherStudents.js";
 import { renderSchedule } from "./schedule.js";
-import { renderChat } from "./renderChat.js";
 import { TABS_CONFIG } from "./tabsConfig.js";
-import { startAdminSession } from "./startAdminSession.js";
-import { generateTeacherDetails } from "./generateTeacherDetails.js";
 import { renderAllStudents } from "./renderAllStudents.js";
 import { renderAllTeachers } from "./renderAllTeachers.js";
 import { renderAdminFinance } from "./adminFinance.js";
@@ -12,14 +9,10 @@ import { renderStudentDashboard } from "./studentDashboard.js";
 import { supabase } from "../supabase.js";
 
 const SCREEN_MAP = {
-    /*'student-home': renderStudentHome,*/
     'student--hw': studentHW,
     'teacher-students': teacherStudents,
     'schedule': renderSchedule,
-    'chat': renderChat,
-    'admin': startAdminSession,
     'allTeachers': renderAllTeachers,
-    /* 'allTeachers': generateTeacherDetails,*/
     'allStudents': renderAllStudents,
     'finance': renderAdminFinance,
     'schedule-student': renderStudentDashboard

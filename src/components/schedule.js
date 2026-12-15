@@ -40,11 +40,11 @@ export function renderSchedule(userData) {
                 ${adminControls}
                 <div class="schedule__nav">
                     <button type="button" id="prevWeekBtn" class="schedule__nav-btn">
-                        ${renderIcon('arrow-left', 20)}
+                        ${renderIcon('arrow-left', 24)}
                     </button>
                     <span id="weekRangeLabel" class="schedule__week-label">Загрузка...</span>
                     <button type="button" id="nextWeekBtn" class="schedule__nav-btn">
-                        ${renderIcon('arrow-right', 20)}
+                        ${renderIcon('arrow-right', 24)}
                     </button>
                 </div>
             </div>
