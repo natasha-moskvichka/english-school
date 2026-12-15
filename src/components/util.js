@@ -7,3 +7,12 @@ export function renderIcon(name, size = 20, className = '') {
     </svg>
   `;
 }
+
+export function renderLoader(text = 'Загрузка данных...') {
+    return `
+        <div class="loader-box">
+            <span class="loader-box__spinner"></span>
+            <span class="loader-box__text">${text}</span>
+        </div>
+    `;
+}

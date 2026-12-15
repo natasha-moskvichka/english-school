@@ -1,6 +1,7 @@
 import { generateStudentDetails } from "./studentDetails.js";
 import { generateHomeworkModal, initHomeworkModalEvents } from "./homeworkModal.js";
 import { supabase } from "../supabase.js";
+import { renderLoader } from "./util.js";
 
 let currentStudents = [];
 let currentHomeworks = [];
@@ -25,6 +26,8 @@ export function teacherStudents(userData) {
 
 async function initStudentLogic() {
     const studentsGrid = document.querySelector('.students-grid');
+    studentsGrid.innerHTML = renderLoader('Загружаем ваших учеников...');
+
     if (!studentsGrid) return;
 
     try {
@@ -83,11 +86,6 @@ async function initStudentLogic() {
                     <div class="student-card__body">
                         <span class="badge-status badge-status--lessons">Осталось уроков: ${student.remainderLessons || 0}</span>
                         <button type="button" class="btn badge-status ${homeworkBtnClass} js-hw-btn" data-student-id="${student.id}">${homeworkBtnText}</button>
-                    </div>
-                    <div class="student-card__footer">
-                        <div class="student-card__progress">
-                            <div class="progress-bar" style="width: 75%;"></div>
-                        </div>
                     </div>
                 </div>
             `;

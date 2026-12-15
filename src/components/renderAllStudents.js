@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js';
+import { renderLoader } from './util.js';
 
 export function renderAllStudents() {
     setTimeout(() => initStudentLogic(), 0);
@@ -82,6 +83,8 @@ async function initStudentLogic() {
 
     let editingStudentId = null;
     let deletingStudentId = null;
+
+    studentTableBody.innerHTML = renderLoader('Загружаем список студентов...');
 
     // 1. Загружаем всех пользователей из Supabase
     const { data: allUsers, error } = await supabase

@@ -93,18 +93,28 @@
 .hw-review-box {
   margin-top: 4px;
   padding-top: 12px;
-  border-top: 1px solid var(--color-border, #e5e7eb);
+  border-top: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 10px;
 
-  p {
+  &__label {
     margin: 0;
-    font-size: 14px;
-    background-color: #f9fafb;
+    background-color: var(--bg-card);
     padding: 10px 12px;
     border-radius: 8px;
-    color: #1f2937;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  &__text {
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
   }
 
   textarea {

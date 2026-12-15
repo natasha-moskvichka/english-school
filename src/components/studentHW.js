@@ -1,4 +1,5 @@
 import { supabase } from "../supabase.js";
+import { renderLoader } from "./util.js";
 
 export function studentHW(userData) {
     setTimeout(() => {
@@ -16,6 +17,8 @@ export function studentHW(userData) {
 
 async function initHomeworkLogic(userData) {
     const studentHwList = document.querySelector('.student-hw-list');
+    studentHwList.innerHTML = renderLoader('Загружаем домашние задания...');
+
     if (!studentHwList) return;
 
     try {

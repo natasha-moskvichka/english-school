@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js';
+import { renderLoader } from './util.js';
 
 export function renderAllTeachers() {
     setTimeout(() => initTeacherLogic(), 0);
@@ -56,6 +57,7 @@ async function initTeacherLogic() {
     const btnCloseDeleteModal = document.getElementById('closeDeleteModalBtn');
     let editingTeacherId = null;
     let deletingTeacherId = null;
+    teachersTableBody.innerHTML = renderLoader('Загружаем преподавателей...');
 
     // 1. Загружаем всех пользователей из Supabase
     const { data: responseJson, error } = await supabase

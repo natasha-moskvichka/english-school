@@ -9,7 +9,7 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
             return `
                 <div class="hw-item hw-item--${hw.status}" data-hw-id="${hw.id}">
                     <div class="hw-item__header">
-                        <strong>${hw.title}</strong>
+                        ${hw.title}
                         <span class="hw-badge">${getStatusLabel(hw.status)}</span>
                     </div>
                     <p class="hw-item__desc">${hw.description || ''}</p>
@@ -17,7 +17,7 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
 
                     ${isSubmitted ? `
                         <div class="hw-review-box">
-                            <p><strong>Ответ ученика:</strong> ${hw.studentAnswer}</p>
+                            <p class="hw-review-box__label">Ответ ученика:</p><p class="hw-review-box__text"> ${hw.studentAnswer}</p>
                             <textarea class="js-teacher-comment" placeholder="Напишите комментарий или оценку..."></textarea>
                             <button type="button" class="btn btn-success js-accept-hw" data-id="${hw.id}">Принять работу</button>
                             <button type="button" class="btn btn-review js-revision-hw" data-id="${hw.id}">На доработку</button>
@@ -26,15 +26,15 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
 
                     ${isCompleted ? `
                         <div class="hw-completed-box">
-                            <p><strong>Ответ: </strong> ${hw.studentAnswer}</p>
-                            <p><strong>Ваш комментарий: </strong> ${hw.teacherComment || 'Принято без комментариев'}</p>
+                            <p>Ответ:  ${hw.studentAnswer}</p>
+                            <p>Ваш комментарий:  ${hw.teacherComment || 'Принято без комментариев'}</p>
                         </div>
                     ` : ''}
                     
                     ${isRevision ? `
                         <div class="hw-revision-box">
-                            <p><strong>Ответ: </strong> ${hw.studentAnswer}</p>
-                            <p><strong>Ваш комментарий: </strong> ${hw.teacherComment}</p>
+                            <p>Ответ:  ${hw.studentAnswer}</p>
+                            <p>Ваш комментарий:  ${hw.teacherComment}</p>
                         </div>
                     ` : ''}
                 

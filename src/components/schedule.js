@@ -1,5 +1,5 @@
 import { generateLessonModal, initModalEvents, openLessonDetails } from './lessonModal.js';
-import { renderIcon } from './util.js';
+import { renderIcon, renderLoader } from './util.js';
 import { supabase } from '../supabase.js';
 
 // Вспомогательная функция: получаем понедельник текущей (или смещенной) недели
@@ -63,10 +63,15 @@ export function renderSchedule(userData) {
 }
 
 async function initScheduleLogic(userData) {
+    const mobileContainer = document.getElementById('mobileSchedule');
+    if (mobileContainer) mobileContainer.innerHTML = renderLoader('Загружаем расписание...');
+
     const grid = document.getElementById('calendarGrid');
     const weekLabel = document.getElementById('weekRangeLabel');
     const teacherFilter = document.getElementById('teacherFilter');
     const studentFilter = document.getElementById('studentFilter');
+    grid.innerHTML = renderLoader('Загружаем расписание...');
+
     if (!grid) return;
 
     const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
