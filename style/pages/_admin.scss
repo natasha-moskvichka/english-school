@@ -44,7 +44,7 @@
 
 .data-table__row--teacher {
   display: grid;
-  grid-template-columns: 2fr 1fr 100px;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
   align-items: center;
 
   .data-table__teacher-main {
@@ -101,15 +101,12 @@
 }
 
 .data-table__subtext {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 2px;
+  display: none;
 }
 
 .data-table__actions {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 4px;
 
   .btn {

@@ -126,6 +126,37 @@
         flex-shrink: 0;
       }
 
+      &__badge {
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        position: absolute;
+        right: 0;
+        top: 0;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        background-color: var(--color-error);
+        color: #ffffff;
+        font-size: 8px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+
+        &[hidden] {
+          display: none;
+        }
+      }
+
+      // Если таб активен (желтый фон), можно сделать бейдж темным для супер-контраста
+      &.active &__badge {
+        background-color: #18181b;
+        color: #fef08a;
+      }
+
       &:hover {
         background-color: rgba(128, 128, 128, 0.08);
         color: var(--text-main);

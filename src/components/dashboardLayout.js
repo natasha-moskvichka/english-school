@@ -7,9 +7,9 @@ export function renderDashboardLayout(userData) {
 
     const tabsHTML = roleTabs.map((tab, index) => `
         <a href="#" 
-           class="nav-item ${index === 0 ? 'active' : ''}" 
-           data-module="${tab.id}">
-           ${tab.icon ? `
+            class="nav-item ${index === 0 ? 'active' : ''}" 
+            data-module="${tab.id}">
+            ${tab.icon ? `
                 <span class="nav-item__icon">
                     <svg width="20" height="20" aria-hidden="true">
                         <use href="./fonts/sprite.svg#${tab.icon}"></use>

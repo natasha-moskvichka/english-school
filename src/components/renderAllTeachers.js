@@ -15,8 +15,8 @@ export function renderAllTeachers() {
     </div>
     <div class="data-table">
         <div class="data-table__header">
+        <div>Учителя</div>
             <div>Студенты</div>
-            <div>Учителя</div>
             <div>Действия</div>
         </div>
         <div id="teachersTableBody" class="data-table__content"></div>

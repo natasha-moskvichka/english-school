@@ -134,11 +134,9 @@
     }
   }
 
-  // Наследуем эстетику твоей .btn-submit, но делаем кнопку чуть компактнее и зеленой
   .js-accept-hw {
-    align-self: flex-start;
-    background-color: red;
-    color: darkmagenta;
+    background-color: var(--bg-success);
+    color: var(--text-main);
     border: none;
     padding: 10px 16px;
     border-radius: 10px;
@@ -146,6 +144,19 @@
     font-weight: 600;
     cursor: pointer;
     transition: transform 0.1s ease, filter 0.2s ease;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  .js-revision-hw {
+    background-color: var(--bg-warning);
+    color: var(--text-main);
 
     &:hover {
       filter: brightness(0.95);

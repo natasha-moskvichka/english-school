@@ -17,7 +17,7 @@ export function renderSchedule(userData) {
 
     const adminControls = userData.role === 'admin' ? `
         <select id="teacherFilter" class="schedule__select" aria-label="Фильтр по учителям">
-            <option value="all">Все Учителя</option>
+            <option value="all">Все учителя</option>
         </select>
         
         <select id="studentFilter" class="schedule__select" aria-label="Фильтр по студентам">

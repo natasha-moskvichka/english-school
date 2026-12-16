@@ -18,6 +18,8 @@ const SCREEN_MAP = {
     'schedule-student': renderStudentDashboard
 };
 
+let hwRealtimeChannel = null;
+
 export function dashboardController(userData) {
     const mainContent = document.querySelector('.main-content');
     const navContainer = document.querySelector('.sidebar__nav');
@@ -47,6 +49,78 @@ export function dashboardController(userData) {
     }
 
     checkUnreadMessages(userData);
+
+    async function updateHomeworkBadge(currentUser) {
+        // Ищем таб в зависимости от роли
+        const targetModule = currentUser.role === 'student' ? 'student--hw' : 'teacher-students';
+        const hwTab = navContainer.querySelector(`[data-module="${targetModule}"]`);
+        if (!hwTab) return;
+
+        // Создаем элемент бейджа один раз, если его еще нет в DOM
+        let badge = hwTab.querySelector('.nav-item__badge');
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'nav-item__badge';
+            badge.hidden = true;
+            hwTab.appendChild(badge);
+        }
+
+        try {
+            let query = supabase.from('homeworks').select('id', { count: 'exact', head: true });
+
+            if (currentUser.role === 'student') {
+                query = query
+                    .eq('studentId', currentUser.id)
+                    .in('status', ['assigned', 'revision']);
+            } else if (currentUser.role === 'teacher') {
+                query = query
+                    .eq('teacherId', currentUser.id)
+                    .eq('status', 'submitted');
+            } else {
+                return; // Для админа счетчик не нужен
+            }
+
+            const { count, error } = await query;
+            if (error) throw error;
+
+            if (count > 0) {
+                badge.textContent = count > 99 ? '99+' : count;
+                badge.hidden = false;
+            } else {
+                badge.hidden = true;
+            }
+        } catch (err) {
+            console.error('Ошибка проверки домашних заданий:', err);
+        }
+    }
+
+    function subscribeHomeworkRealtime(currentUser) {
+        if (currentUser.role === 'admin') return;
+
+        // Сбрасываем старую подписку при перезаходе в аккаунт
+        if (hwRealtimeChannel) {
+            supabase.removeChannel(hwRealtimeChannel);
+        }
+
+        hwRealtimeChannel = supabase
+            .channel(`hw-changes-${currentUser.id}`)
+            .on(
+                'postgres_changes',
+                {
+                    event: '*', // Слушаем добавление, обновление и удаление строк
+                    schema: 'public',
+                    table: 'homeworks'
+                },
+                () => {
+                    updateHomeworkBadge(currentUser);
+                }
+            )
+            .subscribe();
+    }
+
+    checkUnreadMessages(userData);
+    updateHomeworkBadge(userData);
+    subscribeHomeworkRealtime(userData);
 
     const roleTabs = TABS_CONFIG[userData.role] || [];
     const firstTabId = roleTabs[0]?.id;

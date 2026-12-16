@@ -1,12 +1,12 @@
 export const TABS_CONFIG = {
     student: [
-        { id: 'schedule-student', label: 'My schedule', icon: 'schedule' },
-        { id: 'student--hw', label: 'Homework', icon: 'book' },
+        { id: 'schedule-student', label: 'Расписание', icon: 'schedule' },
+        { id: 'student--hw', label: 'Домашние задания', icon: 'book' },
         // { id: 'chat', label: 'Chat PRO' }
     ],
     teacher: [
-        { id: 'schedule', label: 'My schedule', icon: 'schedule' },
-        { id: 'teacher-students', label: 'My students', icon: 'students' },
+        { id: 'schedule', label: 'Расписание', icon: 'schedule' },
+        { id: 'teacher-students', label: 'Мои студенты', icon: 'students' },
         // { id: 'chat', label: 'Chat PRO' }
     ],
     admin: [

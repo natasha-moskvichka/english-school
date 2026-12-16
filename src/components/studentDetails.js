@@ -5,7 +5,11 @@ export function generateStudentDetails(studentData) {
     <div class="modal-card">
         <div class="modal-card__header">
             <h3>Детальная информация</h3>
-              <button class="btn close-modal-btn">&times;</button> 
+                <button class="btn close-modal-btn" aria-label="Закрыть окно">
+                   <svg width="18" height="18">
+                      <use href="./fonts/sprite.svg#close"></use>
+                   </svg>
+                </button> 
         </div>
          <div class="modal-card__body">
         <p>Name: <strong>${studentData.name}</strong></p>

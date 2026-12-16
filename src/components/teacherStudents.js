@@ -18,7 +18,7 @@ export function teacherStudents(userData) {
 
     return `
     <div class="container">
-        <h4 class="dashboard__section-title">My students</h4>
+        <h4 class="dashboard__section-title">Мои студенты</h4>
         <div class="students-grid"></div>
     </div>
     `;
