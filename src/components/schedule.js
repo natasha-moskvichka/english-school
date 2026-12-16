@@ -82,6 +82,7 @@ async function initScheduleLogic(userData) {
 
     // 1. Загружаем уроки (и пользователей параллельно, если зашел админ)
     try {
+
         if (userData.role === 'admin' && teacherFilter) {
             const [lessonsRes, usersRes] = await Promise.all([
                 supabase.from('lessons').select('*'),
@@ -132,7 +133,12 @@ async function initScheduleLogic(userData) {
         }
     } catch (err) {
         console.error('Ошибка загрузки расписания:', err);
-        grid.innerHTML = '<p>Не удалось загрузить уроки</p>';
+        grid.innerHTML = `
+        <div class="error-state">
+            <p class="error-state__text">Не удалось загрузить уроки</p>
+            <span class="error-state__hint">Проверьте интернет-соединение и обновите страницу</span>
+        </div>
+    `;
         return;
     }
 
