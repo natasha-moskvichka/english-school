@@ -77,7 +77,8 @@ async function initScheduleStudentLogic(userData) {
             <div class="next-lesson-card">
                 <div class="next-lesson-card__badge">Ближайший урок</div>
                 <h2 class="next-lesson-card__time">${nextFormatted.date}, ${nextFormatted.time}</h2>
-                <p class="next-lesson-card__teacher">Учитель: ${nameTeacher}</p>
+                <div class="lesson-teacher">
+                <p class="lesson-teacher__label">Учитель:</p><p class="lesson-teacher__name">${nameTeacher}</p></div>
                 ${nextLesson.meetingLink
             ? `<a href="${nextLesson.meetingLink}" target="_blank" class="btn btn--primary">Подключиться к уроку</a>`
             : `<button class="btn btn--primary btn--disabled" disabled>Ссылка появится перед уроком</button>`

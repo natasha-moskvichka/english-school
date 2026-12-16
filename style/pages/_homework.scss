@@ -25,8 +25,8 @@
 }
 
 .hw-item {
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--color-border, #e5e7eb);
+  background-color: var(--bg-card);
+  border: 1px solid var(--color-border);
   border-left: 4px solid var(--accent-primary);
   border-radius: 12px;
   padding: 16px;
@@ -41,15 +41,15 @@
 
   // Цветовая индикация левого края в зависимости от статуса
   &--submitted {
-    border-left-color: #f59e0b; // Оранжевый — ждет проверки
+    border-left-color: var(--color-warning);
   }
 
   &--completed {
-    border-left-color: #10b981; // Зеленый — принято
+    border-left-color: var(--color-success);
   }
 
   &--revision {
-    border-left-color: #ef4444; // Красный — на доработке
+    border-left-color: var(--color-error);
   }
 
   &__header {
@@ -121,7 +121,7 @@
     width: 100%;
     min-height: 70px;
     padding: 10px 12px;
-    border: 1px solid var(--color-border, #d1d5db);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
     font-family: inherit;
     font-size: 14px;
@@ -137,8 +137,8 @@
   // Наследуем эстетику твоей .btn-submit, но делаем кнопку чуть компактнее и зеленой
   .js-accept-hw {
     align-self: flex-start;
-    background-color: #10b981;
-    color: #ffffff;
+    background-color: red;
+    color: darkmagenta;
     border: none;
     padding: 10px 16px;
     border-radius: 10px;
@@ -160,16 +160,28 @@
 .hw-completed-box {
   margin-top: 4px;
   padding: 10px 12px;
-  background-color: #f0fdf4;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 
-  p {
+  &__label {
     margin: 0;
-    font-size: 13px;
-    color: #166534;
+    background-color: var(--bg-card);
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  &__text {
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
   }
 }
 
@@ -181,8 +193,8 @@
 }
 
 .hw-card {
-  background-color: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-top: 4px solid var(--accent-primary);
   border-radius: 14px;
   padding: 20px;
@@ -199,19 +211,19 @@
 
   // Цвета верхней полоски по статусам
   &--assigned {
-    border-top-color: #3730a3; // Синий — задано новое
+    border-top-color: var(--color-info);
   }
 
   &--submitted {
-    border-top-color: #f59e0b; // Оранжевый — на проверке
+    border-top-color: var(--color-warning);
   }
 
   &--completed {
-    border-top-color: #10b981; // Зеленый — проверено
+    border-top-color: var(--color-success);
   }
 
   &--revision {
-    border-top-color: #ef4444; // Красный — на доработке
+    border-top-color: var(--color-error);
   }
 
   &__header {
@@ -235,22 +247,26 @@
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 20px;
-    background-color: #e0e7ff;
-    color: #3730a3;
+    background-color: var(--bg-info);
+    color: var(--color-info);
+    border: 1px solid var(--color-info);
 
     .hw-card--submitted & {
-      background-color: #fef3c7;
-      color: #92400e;
+      background-color: var(--bg-warning);
+      color: var(--color-warning);
+      border: 1px solid var(--color-warning);
     }
 
     .hw-card--completed & {
-      background-color: #d1fae5;
-      color: #065f46;
+      background-color: var(--bg-success);
+      color: var(--color-success);
+      border: 1px solid var(--color-success);
     }
 
     .hw-card--revision & {
-      background-color: #fee2e2;
-      color: #991b1b;
+      background-color: var(--bg-error);
+      color: var(--color-error);
+      border: 1px solid var(--color-error);
     }
   }
 
@@ -277,9 +293,9 @@
     }
   }
 
-  // Блок с формой ответа (Вариант 1)
+  // Блок с формой ответа
   &__answer-form {
-    margin-top: auto; // Прижимает форму к низу карточки, если карточки разной высоты
+    margin-top: auto;
     padding-top: 12px;
     border-top: 1px solid var(--color-border, #e5e7eb);
     display: flex;
@@ -305,7 +321,7 @@
     }
   }
 
-  // Блок с отправленным ответом (Вариант 2)
+  // Блок с отправленным ответом
   &__submitted-info {
     margin-top: auto;
     padding: 12px;
@@ -321,27 +337,28 @@
     }
   }
 
-  // Блок с результатом и комментарием учителя (Вариант 3)
+  // Блок с результатом и комментарием учителя
   &__result {
     margin-top: auto;
     padding: 12px;
-    background-color: #f0fdf4;
+    background-color: var(--bg-card);
     border-radius: 10px;
-    border: 1px solid #bbf7d0;
+    border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
 
-    p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.4;
-      color: #166534;
-    }
+  &__answer,
+  &__feedback {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-secondary);
   }
 
   &__feedback {
     padding-top: 8px;
-    border-top: 1px dashed #86efac;
+    border-top: 1px dashed var(--border-color);
   }
 }

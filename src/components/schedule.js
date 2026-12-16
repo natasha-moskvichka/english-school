@@ -326,6 +326,7 @@ async function initScheduleLogic(userData) {
                 const targetDate = new Date(startOfWeek);
                 targetDate.setDate(startOfWeek.getDate() + selectedDayIndex);
                 targetDate.setHours(10, 0, 0, 0);
+                openCreateLessonModal(targetDate);
 
                 const startLessonInput = document.querySelector('input[name="startDate"]');
                 if (startLessonInput) {
@@ -363,6 +364,7 @@ async function initScheduleLogic(userData) {
             const cell = e.target.closest('.calendar-cell');
             if (!cell) return;
             startLesson.value = cell.dataset.slot;
+            openCreateLessonModal(new Date(cell.dataset.slot));
 
             const slotDate = new Date(cell.dataset.slot);
 
@@ -380,4 +382,27 @@ async function initScheduleLogic(userData) {
 
     // Первый запуск отрисовки
     renderGrid();
+}
+
+function openCreateLessonModal(targetDate) {
+    const addLesson = document.getElementById('lesson');
+    const lessonTitle = document.querySelector('.lesson-title');
+    const dateInput = document.getElementById('lessonDateInput');
+    const timeSelect = document.getElementById('lessonTimeSelect');
+
+    // Форматируем дату в YYYY-MM-DD для input[type="date"]
+    const year = targetDate.getFullYear();
+    const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const day = String(targetDate.getDate()).padStart(2, '0');
+    if (dateInput) dateInput.value = `${year}-${month}-${day}`;
+
+    // Форматируем час в HH:00 для select
+    const hours = String(targetDate.getHours()).padStart(2, '0');
+    if (timeSelect) timeSelect.value = `${hours}:00`;
+
+    if (lessonTitle) {
+        lessonTitle.textContent = 'Новый урок';
+    }
+
+    addLesson.showModal();
 }

@@ -78,9 +78,9 @@ async function initFinanceLogic() {
                      <div class="data-table__row--info">
                          <div class="data-table__avatar">${initials}</div>
                          <div class="data-table__name">${teacher.name}</div>
-                         <div class="data-table__subtext">${teacherLessons.length} ур.</div>
                      </div>
                      <div class="finance-card__value">${teacherPayout.toLocaleString('ru-RU')} ₽</div>
+                     <div class="data-table__subtext">${teacherLessons.length} ур.</div>
                 </div>
                 `;
             }).join('');

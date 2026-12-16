@@ -1,3 +1,4 @@
+/*
 
 .dashboard__card {
   background: var(--color-white);
@@ -31,14 +32,14 @@
   font-size: 18px;
 }
 
-/* 2. Текущий урок */
+!* 2. Текущий урок *!
 .current-lesson {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-/* 3. Раздел словаря */
+!* 3. Раздел словаря *!
 .vocabulary-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -89,7 +90,7 @@
   cursor: not-allowed;
 }
 
-/* Архив словаря */
+!* Архив словаря *!
 .vocab-archive__title {
   margin: 0 0 12px 0;
   font-size: 14px;
@@ -112,7 +113,7 @@
   font-size: 14px;
 }
 
-/* Карточка 3D Флип */
+!* Карточка 3D Флип *!
 .flip-card {
   background-color: transparent;
   width: 100%;
@@ -171,7 +172,7 @@
 
 
 
-/* Записи уроков */
+!* Записи уроков *!
 .recordings__list {
   display: flex;
   flex-direction: column;
@@ -351,17 +352,14 @@
     transition: background-color 0.2s ease, color 0.2s ease;
     width: fit-content;
 
-    // Нейтральное состояние по умолчанию (например, для статуса "in_progress")
     color: var(--text-secondary);
     background-color: var(--color-disabled);
 
-    // Специфический класс успеха (для количества уроков или проверенной домашки)
     &.badge-success {
       color: var(--color-success);
       background-color: var(--bg-success);
     }
 
-    // Если в будущем добавится статус ошибки (например, просроченный дедлайн)
     &.badge-error {
       color: var(--color-error);
       background-color: var(--bg-error);
@@ -406,11 +404,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    //margin-bottom: 20px;
   }
-
-  // Базовый бэдж для всех статусов
-
 
   &__footer {
     margin-top: auto;
@@ -431,9 +425,7 @@
   }
 }
 
-
-
-/*dashboard student*/
+!*dashboard student*!
 .student-dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -524,7 +516,7 @@
     padding: 16px;
   }
 
-  /* Выстраиваем подпись слева, а значение — справа в одну линию */
+  !* Выстраиваем подпись слева, а значение — справа в одну линию *!
   .data-table__row > div[data-label] {
     display: flex;
     justify-content: space-between;
@@ -532,7 +524,7 @@
     gap: 12px;
   }
 
-  /* Автоматически подставляем текст из data-label */
+  !* Автоматически подставляем текст из data-label *!
   .data-table__row > div[data-label]::before {
     content: attr(data-label);
     font-size: 13px;
@@ -585,3 +577,4 @@
 
 
 }
+*/

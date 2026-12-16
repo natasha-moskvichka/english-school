@@ -67,14 +67,9 @@
 }
 
 .close-modal-btn {
-  background: none;
-  border: none;
-  font-size: 28px;
-  line-height: 1;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 0.2s ease, transform 0.2s ease;
-  padding: 4px;
+  background-color: transparent;
 
   &:hover {
     color: var(--text-main);

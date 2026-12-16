@@ -125,20 +125,20 @@
   padding: 6px 8px;
   border-radius: 6px;
   font-size: 12px;
-  color: #1e293b;
-  background: #e0f2fe;
-  border-left: 3px solid #0284c7;
+  color: var(--text-main);
+  background: var(--bg-info);
+  border-left: 3px solid var(--color-info);
 }
 
 .lesson-card--ielts {
-  background: #fef3c7;
-  border-left-color: #d97706;
+  background: var(--bg-warning);
+  border-left-color: var(--color-warning);
 }
 
 .lesson-card--speakingClub,
 .lesson-card--speaking {
-  background: #dcfce7;
-  border-left-color: #16a34a;
+  background: var(--bg-success);
+  border-left-color: var(--color-success);
 }
 
 .lesson-card__title {
@@ -159,7 +159,7 @@
 .lesson-card__link {
   display: inline-block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 32px;
   font-weight: 600;
   color: #0369a1;
   text-decoration: none;
@@ -212,10 +212,6 @@ dialog::backdrop {
 }
 
 @media (max-width: 768px) {
-  .container {
-    //padding-top: 65px;
-  }
-
   .dashboard__section-title {
     margin-bottom: 0;
     padding-bottom: 0;
@@ -280,6 +276,22 @@ dialog::backdrop {
     color: var(--text-secondary);
   }
 
+  .lesson-teacher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+
+    &__label {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    &__name {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+  }
 }
 
 .lessons-list {

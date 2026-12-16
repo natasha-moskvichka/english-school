@@ -48,8 +48,8 @@ async function initHomeworkLogic(userData) {
                 homeworkStatusClass = 'hw-card--revision';
                 bodyHtml = `
                     <div class="hw-card__revision">
-                        <p><strong>Ваш ответ: </strong>${allHomework.studentAnswer || ''}</p>
-                        <p class="hw-card__feedback"><strong>Комментарий учителя: </strong>${allHomework.teacherComment || ''}</p>
+                        <p>Ваш ответ: ${allHomework.studentAnswer || ''}</p>
+                        <p class="hw-card__feedback">Комментарий учителя: ${allHomework.teacherComment || ''}</p>
                         
                         <form>
                             <div class="hw-card__answer-form">
@@ -63,15 +63,15 @@ async function initHomeworkLogic(userData) {
                 homeworkStatusClass = 'hw-card--submitted';
                 bodyHtml = `
                     <div class="hw-card__submitted-info">
-                        <p><strong>Ваш ответ: </strong>${allHomework.studentAnswer || ''}</p>
+                        <p class="hw-card__answer">Ваш ответ: ${allHomework.studentAnswer || ''}</p>
                     </div>
                 `;
             } else if (allHomework.status === 'completed') {
                 homeworkStatusClass = 'hw-card--completed';
                 bodyHtml = `
                     <div class="hw-card__result">
-                        <p><strong>Ваш ответ: </strong>${allHomework.studentAnswer || ''}</p>
-                        <p class="hw-card__feedback"><strong>Комментарий учителя: </strong>${allHomework.teacherComment || 'Принято без комментариев'}</p>
+                        <p class="hw-card__answer">Ваш ответ: ${allHomework.studentAnswer || ''}</p>
+                        <p class="hw-card__feedback">Комментарий учителя: ${allHomework.teacherComment || 'Принято без комментариев'}</p>
                     </div>
                 `;
             }

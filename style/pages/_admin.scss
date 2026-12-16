@@ -36,20 +36,6 @@
   gap: 16px;
 }
 
-.data-table__avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #fef9c3;
-  color: #854d0e;
-  font-weight: 700;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .data-table__row--info {
   display: flex;
   align-items: center;
@@ -66,20 +52,20 @@
     align-items: center;
     gap: 12px;
   }
+}
 
-  .data-table__avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #fef9c3;
-    color: #854d0e;
-    font-weight: 700;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+.data-table__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-secondary);
+  color: var(--color-secondary-on-accent);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Шапка таблицы */
@@ -91,7 +77,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-secondary);
-  padding: 12px 20px;
+  padding: 12px 36px;
   display: grid;
 }
 
@@ -172,15 +158,13 @@
     }
   }
 
-  // Выпадающие списки: задаём фон для опций, чтобы текст не сливался в тёмной теме
+  // Выпадающие списки
   select {
     cursor: pointer;
-
     background-color: var(--bg-card);
     color: var(--text-main);
   }
 
-  // Кнопка отправки занимает 3-ю ячейку второго ряда
   button[type="submit"] {
     width: 100%;
     padding: 11px 18px;
@@ -228,7 +212,6 @@
     border: none;
     box-shadow: none;
 
-    // Прячем шапку таблицы на мобилках
     &__header {
       display: none;
     }
@@ -305,8 +288,6 @@
   }
 }
 
-
-// На ПК прячем мобильный дубль формата
 .mobile-only-inline {
   display: none;
 }

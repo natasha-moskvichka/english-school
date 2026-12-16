@@ -16,6 +16,43 @@ export function generateLessonModal() {
                 <option value="speakingClub">Speaking Club</option>
             </select>
             <input type="text" name="meetingLink" placeholder="Ссылка на Zoom / Телемост">
+            <div class="modal__datetime-row">
+                <div class="date-field">
+                    <input type="date" id="lessonDateInput" class="modal__input date-field__input" required>
+                    <svg class="date-field__icon" width="18" height="18" aria-hidden="true">
+                        <use href="./fonts/sprite.svg#schedule"></use>
+                    </svg>
+                </div>
+
+                <select id="lessonTimeSelect" class="modal__input" aria-label="Время урока" required>
+                    <option value="09:00">09:00</option>
+                    <option value="09:30">09:30</option>
+                    <option value="10:00" selected>10:00</option>
+                    <option value="10:30">10:30</option>
+                    <option value="11:00">11:00</option>
+                    <option value="11:30">11:30</option>
+                    <option value="12:00">12:00</option>
+                    <option value="12:30">12:30</option>
+                    <option value="13:00">13:00</option>
+                    <option value="13:30">13:30</option>
+                    <option value="14:00">14:00</option>
+                    <option value="14:30">14:30</option>
+                    <option value="15:00">15:00</option>
+                    <option value="15:30">15:30</option>
+                    <option value="16:00">16:00</option>
+                    <option value="16:30">16:30</option>
+                    <option value="17:00">17:00</option>
+                    <option value="17:30">17:30</option>
+                    <option value="18:00">18:00</option>
+                    <option value="18:30">18:30</option>
+                    <option value="19:00">19:00</option>
+                    <option value="19:30">19:30</option>
+                    <option value="20:00">20:00</option>
+                    <option value="20:30">20:30</option>
+                    <option value="21:00">21:00</option>
+                    <option value="21:30">21:30</option>
+                </select>
+            </div>
             <input type="hidden" name="startDate">
             <input type="hidden" name="teacherId" id="teacherIdValue">
             <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
@@ -28,7 +65,11 @@ export function generateLessonModal() {
         <div class="lesson-details">
             <div class="lesson-details__header">
                 <h4 class="lesson-details__title" id="detailLessonTitle"></h4>
-                <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть окно">✕</button>
+                <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть окно">
+                     <svg width="18" height="18">
+                         <use href="./fonts/sprite.svg#close"></use>
+                     </svg>
+                 </button>
             </div>
         
             <div class="lesson-details__body">
@@ -110,6 +151,16 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
         lessonData.priceStudent = '1500';
         lessonData.teacherRate = '900';
         lessonData.teacherId = lessonData.teacherId || null;
+
+        const dateVal = document.getElementById('lessonDateInput')?.value;
+        const timeVal = document.getElementById('lessonTimeSelect')?.value || '10:00';
+
+        if (dateVal) {
+            const [year, month, day] = dateVal.split('-').map(Number);
+            const [hours, minutes] = timeVal.split(':').map(Number);
+            const combinedDate = new Date(year, month - 1, day, hours, minutes, 0, 0);
+            lessonData.startDate = combinedDate.toISOString();
+        }
 
         try {
             const { data: createdLesson, error } = await supabase

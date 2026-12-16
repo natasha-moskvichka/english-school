@@ -206,6 +206,7 @@ async function initStudentLogic() {
         const studentData = Object.fromEntries(formData.entries());
 
         if (!studentData.name.trim()) return;
+        studentData.name = studentData.name.trim();
 
         // Приводим типы полей под схему БД
         studentData.remainderLessons = Number(studentData.remainderLessons) || 0;
@@ -213,7 +214,7 @@ async function initStudentLogic() {
 
         if (editingStudentId === null) {
             studentData.role = 'student';
-            studentData.countLessons = studentData.remainderLessons;
+            studentData.countLessons = 0;
             studentData.homeworkStatus = 'Нет заданий';
 
             try {
@@ -294,10 +295,10 @@ function renderRows (studentsList, teacherList) {
         </div>
 
         <div class="data-table__actions">
-            <button type="button" class="btn data-table__actions btn--secondary js-btn__edit" data-id="${currentStudent.id}" title="Редактировать">
+            <button type="button" class="btn data-table__actions btn--secondary js-btn__edit" data-id="${currentStudent.id}" aria-label="Редактировать">
                 <svg width="20" height="20"><use href="./fonts/sprite.svg#edit"></use></svg>
             </button>   
-            <button type="button" class="btn data-table__actions btn--danger__outline js-btn__delete" data-id="${currentStudent.id}" title="Удалить">
+            <button type="button" class="btn data-table__actions btn--danger__outline js-btn__delete" data-id="${currentStudent.id}" aria-label="Удалить">
                 <svg width="20" height="20"><use href="./fonts/sprite.svg#trash"></use></svg>
             </button> 
         </div>

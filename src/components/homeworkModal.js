@@ -26,8 +26,8 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
 
                     ${isCompleted ? `
                         <div class="hw-completed-box">
-                            <p>Ответ:  ${hw.studentAnswer}</p>
-                            <p>Ваш комментарий:  ${hw.teacherComment || 'Принято без комментариев'}</p>
+                            <p class="hw-completed-box__label">Ответ:  ${hw.studentAnswer}</p>
+                            <p class="hw-completed-box__text>Ваш комментарий:  ${hw.teacherComment || 'Принято без комментариев'}</p>
                         </div>
                     ` : ''}
                     
@@ -48,7 +48,11 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
             <div class="modal-card">
                 <div class="modal-card__header">
                     <h3>Домашнее задание для: ${student.name}</h3>
-                    <button type="button" class="btn close-modal-btn" aria-label="Закрыть окно">✕</button>
+                    <button type="button" class="btn close-modal-btn" aria-label="Закрыть окно">
+                        <svg width="18" height="18">
+                             <use href="./fonts/sprite.svg#close"></use>
+                        </svg>
+                    </button>
                 </div>
                 <div class="modal-card__body">
                     <!-- Форма для нового ДЗ -->

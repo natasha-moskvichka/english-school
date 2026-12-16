@@ -26,9 +26,8 @@ export function teacherStudents(userData) {
 
 async function initStudentLogic() {
     const studentsGrid = document.querySelector('.students-grid');
-    studentsGrid.innerHTML = renderLoader('Загружаем ваших учеников...');
-
     if (!studentsGrid) return;
+    studentsGrid.innerHTML = renderLoader('Загружаем ваших учеников...');
 
     try {
         const [studentsRes, homeworksRes] = await Promise.all([
@@ -50,6 +49,9 @@ async function initStudentLogic() {
         currentHomeworks = homeworksRes.data || [];
 
         studentsGrid.innerHTML = currentStudents.map(student => {
+            const remainder = student.remainderLessons || 0;
+            const passedLessons = student.countLessons || 0;
+
             const studentHomework = currentHomeworks.filter(homework => String(homework.studentId) === String(student.id));
             const submittedCount = studentHomework.filter(hm => hm.status === 'submitted').length;
             const hasAssigned = studentHomework.some(hm => hm.status === 'assigned' || hm.status === 'revision');
@@ -75,11 +77,11 @@ async function initStudentLogic() {
                                 <p class="student-card__level">Level: <br> ${student.level || 'A1'}</p>
                             </div>
                         </div>
-                        <button type="button" class="details-btn" data-id="${student.id}">
-                            <svg width="20" height="20"><use href="./fonts/sprite.svg#eye"></use></svg>
+                        <button type="button" class="btn details-btn" data-id="${student.id}" aria-label="Подробнее об ученике">
+                            <svg width="22" height="20"><use href="./fonts/sprite.svg#eye"></use></svg>
                         </button>
                         <div class="student-controls">
-                            <span class="badge-lessons student-card__status badge-success">Прошло уроков: ${student.countLessons || 0}</span>
+                            <span class="badge-lessons student-card__status badge-success">Прошло уроков: ${passedLessons}</span>
                             <span class="badge-lessons">${student.defaultLessonTypeId || 'General'}</span>
                         </div>
                     </div>
