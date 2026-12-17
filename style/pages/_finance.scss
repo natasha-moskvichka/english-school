@@ -38,6 +38,7 @@
     font-weight: 700;
     line-height: 1.2;
     color: var(--text-main);
+    white-space: nowrap;
 
     &--success {
       color: var(--color-success);
