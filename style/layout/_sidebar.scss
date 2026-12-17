@@ -102,8 +102,6 @@
     flex-direction: column;
     gap: 6px;
     flex-grow: 1;
-   // overflow-y: auto;
-
 
     .nav-item {
       display: flex;
@@ -197,6 +195,47 @@
     flex-direction: column;
     gap: 6px;
   }
+
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-main, 14px);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+
+    &__btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+
+      background: linear-gradient(
+                      135deg,
+                      var(--swatch-bg) 50%,
+                      var(--swatch-accent) 50%
+      );
+
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+      &:hover {
+        transform: scale(1.12);
+      }
+
+      &.is-active {
+        transform: scale(1.1);
+        box-shadow:
+                0 0 0 2px var(--bg-card),
+                0 0 0 4px var(--accent-primary);
+      }
+    }
+  }
+
 }
 
 @media (max-width: 768px) {
@@ -215,8 +254,6 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 16px;
-    //background-color: var(--surface-card);
-    //border-bottom: 1px solid var(--border-color);
     background-color: var(--header-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -252,22 +289,6 @@
   .user-card {
     right: 108px;
   }
-  //
-  //.sidebar__nav {
-  //  position: fixed;
-  //  bottom: 0;
-  //  left: 0;
-  //  width: 100%;
-  //  //height: 64px;
-  //  z-index: 100;
-  //  display: flex;
-  //  flex-direction: row;
-  //  justify-content: space-around;
-  //  align-items: center;
-  //  background-color: var(--surface-card);
-  //  border-top: 1px solid var(--border-color);
-  //  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
-  //}
 
   .sidebar__label,
   .user-card__role {

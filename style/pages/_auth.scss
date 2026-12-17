@@ -193,7 +193,7 @@
   &__btn {
     padding: 10px 8px;
     border-radius: 10px;
-    background-color: var(--bg-warning);
+    background-color: transparent;
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
     font-size: 13px;
@@ -202,7 +202,6 @@
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
 
     &:hover:not(:disabled) {
-      background-color: var(--bg-warning);
       border-color: var(--accent-primary);
     }
 

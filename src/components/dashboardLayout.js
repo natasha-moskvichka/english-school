@@ -58,6 +58,51 @@ export function renderDashboardLayout(userData) {
                 <button class="btn btn--transparent" id="themeToggle" type="button" aria-label="Переключить тему">
                      <svg width="20" height="20"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
                 </button>
+                <div class="theme-switcher" role="group" aria-label="Выбор темы оформления">
+                    <button 
+                        type="button" 
+                        class="theme-switcher__btn" 
+                        data-theme-value="system" 
+                        title="Солнечный жёлтый"
+                        style="--swatch-bg: #fbfaf7; --swatch-accent: #f9dc4a;"
+                    ></button>
+                    <button 
+                        type="button" 
+                        class="theme-switcher__btn" 
+                        data-theme-value="light-indigo" 
+                        title="Классический светлый"
+                        style="--swatch-bg: #f8fafc; --swatch-accent: #4f46e5;"
+                    ></button>
+                    <button 
+                        type="button" 
+                        class="theme-switcher__btn" 
+                        data-theme-value="dark" 
+                        title="Тёмный"
+                        style="--swatch-bg: #181a19; --swatch-accent: #f9dc4a;"
+                    ></button>
+                    <button 
+                        type="button" 
+                        class="theme-switcher__btn" 
+                        data-theme-value="dark-new" 
+                        title="Глубокий тёмный"
+                        style="--swatch-bg: #0f1117; --swatch-accent: #38bdf8;"
+                    ></button>
+                    <button 
+                        type="button" 
+                        class="theme-switcher__btn" 
+                        data-theme-value="latte" 
+                        title="Тёплый латте"
+                        style="--swatch-bg: #faf6f1; --swatch-accent: #c85a32;"
+                    ></button>
+                    <button 
+        type="button" 
+        class="theme-switcher__btn" 
+        data-theme-value="sage" 
+        title="Шалфейный"
+        style="--swatch-bg: #f4f7f5; --swatch-accent: #15803d;"
+    ></button>
+                </div>
+
                 <button class="btn btn--logout logout-btn" type="button" aria-label="Выйти из аккаунта">
                     <svg width="20" height="20" ><use href="./fonts/sprite.svg#logout"></use></svg>
                 </button>
