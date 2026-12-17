@@ -21,6 +21,36 @@ export function initAuthRole() {
     <div class="auth-form__message"></div>
     <button type="submit" id="auth-btn" class="btn-submit">Войти</button>
 </form>
+<div class="demo-login">
+    <p class="demo-login__title">Быстрый демо-вход в 1 клик</p>
+    <div class="demo-login__buttons">
+        <button 
+            type="button" 
+            class="demo-login__btn" 
+            data-email="admin@test.com" 
+            data-password="123"
+        >
+            Админ
+        </button>
+        <button 
+            type="button" 
+            class="demo-login__btn" 
+            data-email="teacher@test.com" 
+            data-password="123"
+        >
+            Учитель
+        </button>
+        <button 
+            type="button" 
+            class="demo-login__btn" 
+            data-email="student@test.com" 
+            data-password="123"
+        >
+            Ученик
+        </button>
+    </div>
+</div>
+
 </div>
     `
 }

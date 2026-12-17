@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js';
+import { renderIcon } from "./util.js";
 
 export function generateLessonModal() {
     return `
@@ -56,6 +57,9 @@ export function generateLessonModal() {
             <input type="hidden" name="startDate">
             <input type="hidden" name="teacherId" id="teacherIdValue">
             <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
+            <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
+            <p class="lesson-balance-warning" id="balanceWarning" hidden></p>
+
             <button type="submit" class="btn btn--primary add-lesson">Сохранить урок</button>
             <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
         </form>
@@ -114,10 +118,12 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
 
     modalStudentSelect.addEventListener('change', (evt) => {
         const currentStudentTarget = evt.target.value;
+        const balanceWarning = document.getElementById('balanceWarning');
 
         if (currentStudentTarget === 'all' || !currentStudentTarget) {
             assignedTeacherInfo.textContent = currentStudentTarget === 'all' ? 'Групповое занятие' : '';
             teacherIdValue.value = '';
+            if (balanceWarning) balanceWarning.hidden = true;
             return;
         }
 
@@ -129,6 +135,20 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
 
         assignedTeacherInfo.textContent = `Учитель: ${foundTeacher ? foundTeacher.name : 'не назначен'}`;
         teacherIdValue.value = assignedTeacherId || '';
+
+        const balance = Number(foundStudent.remainderLessons) || 0;
+
+        if (balanceWarning) {
+            if (balance <= 0) {
+                balanceWarning.innerHTML = `
+            ${renderIcon('warning', 18)}
+            <span>Внимание: баланс ученика ${balance} ур. Занятие будет проведено в долг!</span>
+        `;
+                balanceWarning.hidden = false;
+            } else {
+                balanceWarning.hidden = true;
+            }
+        }
     });
 
     formAddLesson.addEventListener('submit', async (evt) => {
@@ -207,6 +227,8 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
     completeLessonBtn.addEventListener('click', async () => {
         if (!currentSelectedLesson) return;
 
+        completeLessonBtn.disabled = true;
+
         try {
             const { error: lessonError } = await supabase
                 .from('lessons')
@@ -218,7 +240,7 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
             if (currentSelectedLesson.studentId !== 'all') {
                 const student = students.find(stdn => String(stdn.id) === String(currentSelectedLesson.studentId));
                 if (student) {
-                    const newRemainder = Math.max(0, (Number(student.remainderLessons) || 0) - 1);
+                    const newRemainder = (Number(student.remainderLessons) || 0) - 1;
                     const newCount = (Number(student.countLessons) || 0) + 1;
 
                     const { error: userError } = await supabase

@@ -45,7 +45,9 @@
     border-radius: 10px;
 
     &:hover {
-      background-color: var(--color-disabled);
+      svg {
+        color: var(--text-muted);
+      }
     }
   }
 
@@ -95,7 +97,7 @@
     width: fit-content;
 
     color: var(--text-secondary);
-    background-color: var(--color-disabled);
+    background-color: var(--bg-info);
 
     &.badge-success {
       color: var(--color-success);
@@ -119,28 +121,6 @@
     letter-spacing: 0.2px;
   }
 
-  .student-action-btn {
-    background-color: transparent;
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
-
-    &:hover {
-      background-color: var(--color-disabled);
-      border-color: var(--color-text-second);
-    }
-
-    &:active {
-      transform: scale(0.97);
-    }
-  }
-
   &__body {
     display: flex;
     flex-wrap: wrap;
@@ -153,7 +133,7 @@
 
   &__progress {
     height: 6px;
-    background-color: var(--color-disabled);
+    background-color: var(--text-muted);
     border-radius: 100px;
     overflow: hidden;
 

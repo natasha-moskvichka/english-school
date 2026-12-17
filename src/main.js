@@ -64,6 +64,29 @@ function showAuthPage() {
             console.log('Ошибка: ', error);
         }
     });
+
+    const demoButtons = document.querySelectorAll('.demo-login__btn');
+
+    demoButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const inputEmail = document.getElementById('auth-email');
+            const inputPassword = document.getElementById('auth-password');
+
+            if (!inputEmail || !inputPassword) return;
+
+            // Подставляем логин и пароль из кнопки
+            inputEmail.value = btn.dataset.email;
+            inputPassword.value = btn.dataset.password;
+
+            // Визуально показываем, что пошла загрузка
+            btn.disabled = true;
+            btn.textContent = 'Входим...';
+
+            // Запускаем стандартную отправку формы
+            authForm.requestSubmit();
+        });
+    });
+
 }
 
 async function checkAuth() {

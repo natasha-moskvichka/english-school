@@ -269,8 +269,8 @@ function renderRows (studentsList, teacherList) {
         const currentTeacher = teacherList.find(teacher => teacher.id === keyTeacherId);
 
         const teacherName = currentTeacher ? currentTeacher.name : 'Учитель не назначен';
-        const balance = currentStudent.remainderLessons || 0;
-        const balanceText = balance > 0 ? `${balance}` : '0';
+        const balance = Number(currentStudent.remainderLessons) || 0;
+        const balanceText = `${balance}`;
         const badgeClass = balance <= 1 ? 'badge--danger' : 'badge--success';
 
         return `

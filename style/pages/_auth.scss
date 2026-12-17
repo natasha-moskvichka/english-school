@@ -21,7 +21,7 @@
 
   &:hover {
     transform: scale(1.05);
-    background-color: var(--color-disabled);
+    background-color: darkblue;
   }
 }
 
@@ -168,6 +168,52 @@
   }
 }
 
-@media (max-width: 768px) {
+.demo-login {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1); // Тонкий разделитель от основной формы
+  text-align: center;
 
+  &__title {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--text-secondary, #a1a1aa);
+  }
+
+  &__buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+
+    @media (max-width: 360px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    background-color: var(--bg-warning);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+
+    &:hover:not(:disabled) {
+      background-color: var(--bg-warning);
+      border-color: var(--accent-primary);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
 }
+
