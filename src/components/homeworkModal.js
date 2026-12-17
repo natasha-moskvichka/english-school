@@ -63,8 +63,6 @@ export function generateHomeworkModal(student, homeworkList, teacherId) {
                         <button type="submit" class="btn btn-submit">Отправить задание</button>
                     </form>
 
-                    <hr />
-
                     <!-- История домашек -->
                     <div class="hw-history-list">
                         <h4>История заданий</h4>
