@@ -1,14 +1,14 @@
 function toggleTheme() {
-    if (document.documentElement.getAttribute('data-theme') === 'light') {
+    if (document.documentElement.getAttribute('data-theme') === 'system') {
         document.documentElement.setAttribute('data-theme', 'dark');
     } else {
-        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('data-theme', 'system');
     }
 }
 
 export {toggleTheme};
 
-const THEMES = ['system', 'light-indigo', 'dark', 'midnight-slate', 'dark-new', 'latte', 'sage'];
+const THEMES = ['system', 'light-indigo', 'dark', 'midnight-slate', 'midnight', 'latte', 'sage'];
 
 const savedTheme = localStorage.getItem('app-theme') || 'system';
 document.documentElement.setAttribute('data-theme', savedTheme);

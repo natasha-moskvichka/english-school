@@ -83,8 +83,8 @@ export function renderDashboardLayout(userData) {
                     <button 
                         type="button" 
                         class="theme-switcher__btn" 
-                        data-theme-value="dark-new" 
-                        title="Глубокий тёмный"
+                        data-theme-value="midnight" 
+                        title="Полночный синий"
                         style="--swatch-bg: #0f1117; --swatch-accent: #38bdf8;"
                     ></button>
                     <button 
