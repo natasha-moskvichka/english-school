@@ -55,9 +55,13 @@ export function renderDashboardLayout(userData) {
             
             <!-- Нижняя панель действий -->
             <div class="sidebar__footer">
-                <button class="btn btn--transparent" id="themeToggle" type="button" aria-label="Переключить тему">
-                     <svg width="20" height="20"><use href="./fonts/sprite.svg#theme-dark"></use></svg>
+                <button class="btn btn--transparent theme-toggle-btn" id="themeToggle" type="button" aria-label="Переключить тему">
+                    <svg width="20" height="20" aria-hidden="true">
+                        <use href="./fonts/sprite.svg#theme-dark"></use>
+                    </svg>
+                    <span class="theme-toggle-btn__text">Тёмная тема</span>
                 </button>
+
                 <div class="theme-switcher" role="group" aria-label="Выбор темы оформления">
                     <button 
                         type="button" 
@@ -104,7 +108,10 @@ export function renderDashboardLayout(userData) {
                 </div>
 
                 <button class="btn btn--logout logout-btn" type="button" aria-label="Выйти из аккаунта">
-                    <svg width="20" height="20" ><use href="./fonts/sprite.svg#logout"></use></svg>
+                    <svg width="20" height="20" aria-hidden="true">
+                        <use href="./fonts/sprite.svg#logout"></use>
+                    </svg>
+                    <span class="theme-toggle-btn__text">Выйти из профиля</span>
                 </button>
             </div>
         </aside>

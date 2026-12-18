@@ -149,21 +149,6 @@
         }
       }
 
-      // Если таб активен (желтый фон), можно сделать бейдж темным для супер-контраста
-      &.active &__badge {
-        background-color: #18181b;
-        color: #fef08a;
-      }
-
-      &:hover {
-        background-color: rgba(128, 128, 128, 0.08);
-        color: var(--text-main);
-
-        .nav-item__icon {
-          opacity: 1;
-        }
-      }
-
       /* Выделение активного таба */
       &.active {
         background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent);
@@ -197,7 +182,7 @@
   }
 
   .theme-switcher {
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: space-between;
     gap: 8px;

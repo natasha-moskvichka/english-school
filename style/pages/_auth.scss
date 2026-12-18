@@ -9,7 +9,7 @@
 }
 
 .theme-toggle-btn {
-  background: none;
+  background: transparent;
   border: 1px solid var(--border-color);
   padding: 10px 20px;
   border-radius: 10px;
@@ -20,8 +20,20 @@
   transition: all 0.2s ease;
 
   &:hover {
-    transform: scale(1.05);
-    background-color: darkblue;
+    color: var(--text-muted);
+
+    svg {
+      color: var(--text-muted);
+    }
+  }
+
+  &__text {
+    font-size: 14px;
+    font-weight: 500;
+
+    @media (max-width: 768px) {
+      display: none;
+    }
   }
 }
 

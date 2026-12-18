@@ -300,8 +300,13 @@ dialog::backdrop {
     color: var(--text-main);
   }
 
-  &__hint {
+  &__label {
     font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  &__hint {
+    font-size: 12px;
     color: var(--text-secondary);
     text-align: right;
     max-width: 160px;
@@ -345,6 +350,13 @@ dialog::backdrop {
       font-weight: 600;
     }
   }
+}
+
+.empty-schedule {
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-main);
+  padding: 24px; text-align: center;
+  color: var(--text-secondary);
 }
 
 .lessons-list {

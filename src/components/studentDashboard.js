@@ -64,14 +64,20 @@ async function initScheduleStudentLogic(userData) {
         const nameTeacher = foundTeacher ? foundTeacher.name : 'Учитель';
         const nextFormatted = nextLesson ? formatLessonDate(nextLesson.startDate) : null;
 
+        const balance = Number(student.remainderLessons) || 0;
+        const isDebt = balance < 0;
+
         const balanceHtml = `
-            <div class="balance-banner" data-low-balance="${Number(student.remainderLessons) <= 1}">
-                <div class="balance-banner__info">
-                    <span class="balance-banner__label">Осталось занятий</span>
-                    <strong class="balance-banner__count" id="student-balance">${student.remainderLessons ?? 0}</strong>
-                </div>
-                <span class="balance-banner__hint">Пополнение через администратора</span>
-            </div>`;
+    <div class="balance-banner" data-low-balance="${balance <= 1}" data-debt="${isDebt}">
+        <div class="balance-banner__info">
+            <span class="balance-banner__label">${isDebt ? 'Задолженность (уроков)' : 'Осталось занятий'}</span>
+            <strong class="balance-banner__count" id="student-balance">${isDebt ? Math.abs(balance) : balance}</strong>
+        </div>
+        <span class="balance-banner__hint">
+            ${isDebt ? 'Занятия проведены в долг • Пополните баланс через администратора' : 'Пополнение через администратора'}
+        </span>
+    </div>`;
+
 
         const nextLessonHtml = nextLesson ? `
             <div class="next-lesson-card">
@@ -84,7 +90,7 @@ async function initScheduleStudentLogic(userData) {
             : `<button class="btn btn--primary btn--disabled" disabled>Ссылка появится перед уроком</button>`
         }
             </div>
-        ` : `У вас пока нет запланированных занятий`;
+        ` : `<div class="empty-schedule">У вас пока нет запланированных занятий</div>`;
 
         const otherLessonHtml = otherLesson.length > 0 ? `
             <h3 class="section-subtitle">Следующие занятия</h3>

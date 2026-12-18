@@ -1,12 +1,27 @@
-function toggleTheme() {
-    if (document.documentElement.getAttribute('data-theme') === 'system') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-        document.documentElement.setAttribute('data-theme', 'system');
+export function updateThemeButtonUI(theme = document.documentElement.getAttribute('data-theme')) {
+    const btnText = document.querySelector('.theme-toggle-btn__text');
+    const btnIconUse = document.querySelector('#themeToggle use');
+
+    const isDark = theme === 'dark' || theme === 'midnight' || theme === 'midnight-slate';
+
+    if (btnText) {
+        btnText.textContent = isDark ? 'Светлая тема' : 'Тёмная тема';
+    }
+
+    if (btnIconUse) {
+        btnIconUse.setAttribute('href', `./fonts/sprite.svg#${isDark ? 'theme-light' : 'theme-dark'}`);
     }
 }
 
-export {toggleTheme};
+export function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const nextTheme = current === 'system' ? 'dark' : 'system';
+
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('app-theme', nextTheme);
+    updateThemeButtonUI(nextTheme);
+}
+
 
 const THEMES = ['system', 'light-indigo', 'dark', 'midnight-slate', 'midnight', 'latte', 'sage'];
 
@@ -37,3 +52,6 @@ document.addEventListener('click', (evt) => {
 
     setTheme(swatchBtn.dataset.themeValue);
 });
+
+
+

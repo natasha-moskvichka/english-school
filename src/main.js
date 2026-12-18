@@ -5,7 +5,7 @@ import { initAuthRole } from "./components/authForm.js";
 import { renderDashboardLayout } from "./components/dashboardLayout";
 import { dashboardController } from "./components/dashboardController";
 import { supabase } from "./supabase.js";
-import { syncThemeButtons } from './components/theme.js';
+import { syncThemeButtons, updateThemeButtonUI } from './components/theme.js';
 
 const app = document.getElementById('app');
 
@@ -110,6 +110,7 @@ async function checkAuth() {
         }
 
         app.innerHTML = renderDashboardLayout(findUser);
+        updateThemeButtonUI();
         syncThemeButtons();
         dashboardController(findUser);
         initLogout();
