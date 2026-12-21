@@ -283,14 +283,14 @@ function renderRows (studentsList, teacherList) {
         </div>
     
         <div class="data-table__cell-teacher" data-label="Учитель">
-        <span  class="data-table__subtext">Учитель:</span> 
+            <span  class="data-table__subtext">Учитель:</span> 
             <span class="badge badge--neutral">${teacherName}</span>
         </div>
     
         <div class="data-table__cell-format" data-label="Формат">${currentStudent.defaultLessonTypeId}</div>
     
         <div class="data-table__cell-balance" data-label="Баланс">
-        <span class="data-table__subtext">Количество уроков: </span>
+            <span class="data-table__subtext">Количество уроков: </span>
             <span class="badge ${badgeClass}">${balanceText}</span>
         </div>
 

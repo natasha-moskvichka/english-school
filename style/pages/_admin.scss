@@ -95,6 +95,14 @@
   }
 }
 
+.data-table__cell-teacher,
+.data-table__cell-balance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
 .data-table__name {
   font-weight: 600;
   color: var(--text-main);
