@@ -9,6 +9,14 @@ import { syncThemeButtons, updateThemeButtonUI } from './components/theme.js';
 
 const app = document.getElementById('app');
 
+function openDashboard(user) {
+    app.innerHTML = renderDashboardLayout(user);
+    updateThemeButtonUI();
+    syncThemeButtons();
+    dashboardController(user);
+    initLogout();
+}
+
 function initLogout() {
     const btnLogout = document.querySelector('.btn--logout');
 
@@ -25,11 +33,22 @@ function showAuthPage() {
     const formHTML = initAuthRole();
     app.innerHTML = formHTML;
     const authForm = document.getElementById('auth-form');
+    const submitBtn = authForm.querySelector('button[type="submit"]');
 
     authForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         const inputEmail = document.getElementById('auth-email');
+        const inputPassword = document.getElementById('auth-password');
+        const authFormError = document.querySelector('.auth-form__message');
+
         const inputEmailValue = inputEmail.value.trim();
+        const inputPasswordValue = inputPassword.value;
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.dataset.originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Входим...';
+        }
 
         try {
             const { data: usersList, error } = await supabase
@@ -37,34 +56,49 @@ function showAuthPage() {
                 .select('*')
                 .eq('email', inputEmailValue);
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             if (!usersList || usersList.length === 0) {
-                const authFormError = document.querySelector('.auth-form__message');
                 authFormError.classList.add("auth-form__error");
                 authFormError.textContent = 'Неверный email. Пожалуйста, проверьте правильность ввода';
-            } else {
-                const findUser = usersList[0];
-                const inputPassword = document.getElementById('auth-password');
-                const inputPasswordValue = inputPassword.value;
-
-                if (inputPasswordValue !== findUser.password) {
-                    const authFormError = document.querySelector('.auth-form__message');
-                    authFormError.classList.add("auth-form__error");
-                    authFormError.textContent = 'Неверный пароль. Пожалуйста, проверьте правильность ввода';
-                    return;
-                }
-
-                localStorage.setItem('currentUserId', findUser.id);
-                checkAuth();
+                resetButtons();
+                return;
             }
 
+            const findUser = usersList[0];
+
+            if (inputPasswordValue !== findUser.password) {
+                authFormError.classList.add("auth-form__error");
+                authFormError.textContent = 'Неверный пароль. Пожалуйста, проверьте правильность ввода';
+                resetButtons();
+                return;
+            }
+
+            localStorage.setItem('currentUserId', findUser.id);
+            openDashboard(findUser);
+
         } catch (error) {
-            console.log('Ошибка: ', error);
+            console.error('Ошибка входа: ', error);
+            if (authFormError) {
+                authFormError.classList.add("auth-form__error");
+                authFormError.textContent = 'Ошибка соединения. Попробуйте еще раз';
+            }
+            resetButtons();
         }
     });
+
+    function resetButtons() {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitBtn.dataset.originalText || 'Войти';
+        }
+        document.querySelectorAll('.demo-login__btn').forEach((btn) => {
+            if (btn.disabled) {
+                btn.disabled = false;
+                btn.textContent = btn.dataset.originalText || btn.textContent;
+            }
+        });
+    }
 
     const demoButtons = document.querySelectorAll('.demo-login__btn');
 
@@ -75,19 +109,16 @@ function showAuthPage() {
 
             if (!inputEmail || !inputPassword) return;
 
-            // Подставляем логин и пароль из кнопки
             inputEmail.value = btn.dataset.email;
             inputPassword.value = btn.dataset.password;
 
-            // Визуально показываем, что пошла загрузка
             btn.disabled = true;
+            btn.dataset.originalText = btn.textContent;
             btn.textContent = 'Входим...';
 
-            // Запускаем стандартную отправку формы
             authForm.requestSubmit();
         });
     });
-
 }
 
 async function checkAuth() {
@@ -109,14 +140,10 @@ async function checkAuth() {
             throw new Error("Пользователь не найден на сервере");
         }
 
-        app.innerHTML = renderDashboardLayout(findUser);
-        updateThemeButtonUI();
-        syncThemeButtons();
-        dashboardController(findUser);
-        initLogout();
+        openDashboard(findUser);
 
     } catch (error) {
-        console.log('Ошибка: ', error);
+        console.error('Ошибка проверки сессии: ', error);
         localStorage.removeItem('currentUserId');
         showAuthPage();
     }

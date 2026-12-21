@@ -1,21 +1,15 @@
-import { studentHW } from "./studentHW.js";
-import { teacherStudents } from "./teacherStudents.js";
-import { renderSchedule } from "./schedule.js";
 import { TABS_CONFIG } from "./tabsConfig.js";
-import { renderAllStudents } from "./renderAllStudents.js";
-import { renderAllTeachers } from "./renderAllTeachers.js";
-import { renderAdminFinance } from "./adminFinance.js";
-import { renderStudentDashboard } from "./studentDashboard.js";
 import { supabase } from "../supabase.js";
+import { renderLoader } from "./util.js";
 
-const SCREEN_MAP = {
-    'student--hw': studentHW,
-    'teacher-students': teacherStudents,
-    'schedule': renderSchedule,
-    'allTeachers': renderAllTeachers,
-    'allStudents': renderAllStudents,
-    'finance': renderAdminFinance,
-    'schedule-student': renderStudentDashboard
+const SCREEN_LOADERS = {
+    'student--hw': () => import('./studentHW.js').then(m => m.studentHW),
+    'teacher-students': () => import('./teacherStudents.js').then(m => m.teacherStudents),
+    'schedule': () => import('./schedule.js').then(m => m.renderSchedule),
+    'allTeachers': () => import('./renderAllTeachers.js').then(m => m.renderAllTeachers),
+    'allStudents': () => import('./renderAllStudents.js').then(m => m.renderAllStudents),
+    'finance': () => import('./adminFinance.js').then(m => m.renderAdminFinance),
+    'schedule-student': () => import('./studentDashboard.js').then(m => m.renderStudentDashboard)
 };
 
 let hwRealtimeChannel = null;
@@ -28,7 +22,7 @@ export function dashboardController(userData) {
     const unReadMsg = navContainer.querySelector('[data-module="chat"]');
 
     async function checkUnreadMessages(currentUser) {
-        if (!unReadMsg) return;
+        if (!unReadMsg || currentUser.role === 'admin') return;
 
         try {
             const { data: unreadMessages, error } = await supabase
@@ -48,15 +42,13 @@ export function dashboardController(userData) {
         }
     }
 
-    checkUnreadMessages(userData);
-
     async function updateHomeworkBadge(currentUser) {
-        // Ищем таб в зависимости от роли
+        if (currentUser.role === 'admin') return;
+
         const targetModule = currentUser.role === 'student' ? 'student--hw' : 'teacher-students';
         const hwTab = navContainer.querySelector(`[data-module="${targetModule}"]`);
         if (!hwTab) return;
 
-        // Создаем элемент бейджа один раз, если его еще нет в DOM
         let badge = hwTab.querySelector('.nav-item__badge');
         if (!badge) {
             badge = document.createElement('span');
@@ -77,7 +69,7 @@ export function dashboardController(userData) {
                     .eq('teacherId', currentUser.id)
                     .eq('status', 'submitted');
             } else {
-                return; // Для админа счетчик не нужен
+                return;
             }
 
             const { count, error } = await query;
@@ -97,7 +89,6 @@ export function dashboardController(userData) {
     function subscribeHomeworkRealtime(currentUser) {
         if (currentUser.role === 'admin') return;
 
-        // Сбрасываем старую подписку при перезаходе в аккаунт
         if (hwRealtimeChannel) {
             supabase.removeChannel(hwRealtimeChannel);
         }
@@ -107,7 +98,7 @@ export function dashboardController(userData) {
             .on(
                 'postgres_changes',
                 {
-                    event: '*', // Слушаем добавление, обновление и удаление строк
+                    event: '*',
                     schema: 'public',
                     table: 'homeworks'
                 },
@@ -118,15 +109,30 @@ export function dashboardController(userData) {
             .subscribe();
     }
 
-    checkUnreadMessages(userData);
-    updateHomeworkBadge(userData);
-    subscribeHomeworkRealtime(userData);
+    // Запускаем фоновые проверки только для студента и преподавателя
+    if (userData.role !== 'admin') {
+        checkUnreadMessages(userData);
+        updateHomeworkBadge(userData);
+        subscribeHomeworkRealtime(userData);
+    }
+
+    async function openScreen(moduleId) {
+        const loader = SCREEN_LOADERS[moduleId];
+        if (!loader) return;
+
+        mainContent.innerHTML = renderLoader('Загрузка раздела...');
+        try {
+            const renderFn = await loader();
+            mainContent.innerHTML = renderFn(userData);
+        } catch (err) {
+            console.error(`Ошибка загрузки модуля ${moduleId}:`, err);
+        }
+    }
 
     const roleTabs = TABS_CONFIG[userData.role] || [];
     const firstTabId = roleTabs[0]?.id;
-
-    if (firstTabId && SCREEN_MAP[firstTabId]) {
-        mainContent.innerHTML = SCREEN_MAP[firstTabId](userData);
+    if (firstTabId) {
+        openScreen(firstTabId);
     }
 
     navContainer.addEventListener('click', (event) => {
@@ -135,12 +141,10 @@ export function dashboardController(userData) {
         event.preventDefault();
 
         const moduleId = clickedTab.dataset.module;
-        const renderFn = SCREEN_MAP[moduleId];
-        if (renderFn) {
+        if (SCREEN_LOADERS[moduleId]) {
             navContainer.querySelectorAll('.nav-item').forEach(tab => tab.classList.remove('active'));
             clickedTab.classList.add('active');
-
-            mainContent.innerHTML = renderFn(userData);
+            openScreen(moduleId);
         }
     });
 }
