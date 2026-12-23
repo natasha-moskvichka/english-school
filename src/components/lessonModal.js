@@ -1,6 +1,8 @@
 import { supabase } from '../supabase.js';
 import { renderIcon } from "./util.js";
 
+const CHARGED_STATUSES = new Set(['completed', 'no_show']);
+
 export function generateLessonModal() {
     return `
     <dialog id="lesson">
@@ -57,32 +59,38 @@ export function generateLessonModal() {
             <input type="hidden" name="startDate">
             <input type="hidden" name="teacherId" id="teacherIdValue">
             <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
-            <p class="assigned-teacher__info" id="assignedTeacherInfo"></p>
             <p class="lesson-balance-warning" id="balanceWarning" hidden></p>
 
             <button type="submit" class="btn btn--primary add-lesson">Сохранить урок</button>
             <button type="button" id="closeStudentModalBtn" class="btn btn--logout">Отменить</button>
         </form>
     </dialog>
-    
+
     <dialog id="lessonDetailsModal" class="lesson-details-modal">
         <div class="lesson-details">
             <div class="lesson-details__header">
                 <h4 class="lesson-details__title" id="detailLessonTitle"></h4>
                 <button type="button" class="btn btn--transparent close-modal-btn" id="closeDetailsModalBtn" aria-label="Закрыть окно">
-                     <svg width="18" height="18">
-                         <use href="./fonts/sprite.svg#close"></use>
-                     </svg>
-                 </button>
+                    <svg width="18" height="18">
+                        <use href="./fonts/sprite.svg#close"></use>
+                    </svg>
+                </button>
             </div>
-        
+
             <div class="lesson-details__body">
                 <p class="lesson-details__meta" id="detailLessonMeta"></p>
+                <label class="lesson-details__status-label" for="detailLessonStatus">Статус урока</label>
+                <select name="status" id="detailLessonStatus" class="modal__input lesson-details__status-select">
+                    <option value="scheduled">Запланирован</option>
+                    <option value="completed">Проведён</option>
+                    <option value="cancelled">Отменён вовремя</option>
+                    <option value="no_show">Прогул / Сгорел</option>
+                </select>
             </div>
-        
+
             <div class="lesson-details__footer">
                 <button type="button" class="btn btn--transparent" id="deleteLessonBtn">Удалить урок</button>
-                <button type="button" class="btn btn--success" id="completeLessonBtn">Отметить проведённым</button>
+                <button type="button" class="btn btn--primary" id="completeLessonBtn" disabled>Сохранить</button>
             </div>
         </div>
     </dialog>
@@ -90,6 +98,44 @@ export function generateLessonModal() {
 }
 
 let currentSelectedLesson = null;
+
+function getBalanceDelta(prevStatus, nextStatus) {
+    const prevWeight = CHARGED_STATUSES.has(prevStatus) ? 1 : 0;
+    const nextWeight = CHARGED_STATUSES.has(nextStatus) ? 1 : 0;
+    return nextWeight - prevWeight;
+}
+
+function getCompletedDelta(prevStatus, nextStatus) {
+    const prevCompleted = prevStatus === 'completed' ? 1 : 0;
+    const nextCompleted = nextStatus === 'completed' ? 1 : 0;
+    return nextCompleted - prevCompleted;
+}
+
+async function adjustStudentBalance(studentId, balanceDelta, completedDelta, localStudents) {
+    const { data: freshStudent, error: fetchError } = await supabase
+        .from('users')
+        .select('remainderLessons, countLessons')
+        .eq('id', studentId)
+        .single();
+
+    if (fetchError) throw fetchError;
+
+    const newRemainder = (Number(freshStudent.remainderLessons) || 0) - balanceDelta;
+    const newCount = Math.max(0, (Number(freshStudent.countLessons) || 0) + completedDelta);
+
+    const { error: updateError } = await supabase
+        .from('users')
+        .update({ remainderLessons: newRemainder, countLessons: newCount })
+        .eq('id', studentId);
+
+    if (updateError) throw updateError;
+
+    const localStudent = localStudents.find(stdn => String(stdn.id) === String(studentId));
+    if (localStudent) {
+        localStudent.remainderLessons = newRemainder;
+        localStudent.countLessons = newCount;
+    }
+}
 
 export function initModalEvents(students, teachers, onLessonSaved, onLessonDeleted, onLessonCompleted) {
     const formAddLesson = document.getElementById('form-add-lesson');
@@ -102,6 +148,7 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
     const deleteLessonBtn = document.getElementById('deleteLessonBtn');
     const btnCloseNewStudent = document.getElementById('closeStudentModalBtn');
     const completeLessonBtn = document.getElementById('completeLessonBtn');
+    const statusSelect = document.getElementById('detailLessonStatus');
 
     btnCloseNewStudent.addEventListener('click', () => {
         lessonModal.close();
@@ -204,10 +251,31 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
 
     closeDetailsModalBtn.addEventListener('click', () => detailsModal.close());
 
+    statusSelect?.addEventListener('change', () => {
+        if (!currentSelectedLesson) return;
+        const currentStatus = currentSelectedLesson.status || 'scheduled';
+        completeLessonBtn.disabled = statusSelect.value === currentStatus;
+    });
+
     deleteLessonBtn.addEventListener('click', async () => {
         if (!currentSelectedLesson) return;
 
+        deleteLessonBtn.disabled = true;
+
         try {
+            const prevStatus = currentSelectedLesson.status || 'scheduled';
+            const balanceRefund = CHARGED_STATUSES.has(prevStatus) ? 1 : 0;
+            const completedRefund = prevStatus === 'completed' ? 1 : 0;
+
+            if (currentSelectedLesson.studentId !== 'all' && (balanceRefund !== 0 || completedRefund !== 0)) {
+                await adjustStudentBalance(
+                    currentSelectedLesson.studentId,
+                    -balanceRefund,
+                    -completedRefund,
+                    students
+                );
+            }
+
             const { error } = await supabase
                 .from('lessons')
                 .delete()
@@ -221,47 +289,49 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
             }
         } catch (err) {
             console.error('Ошибка удаления урока:', err);
+        } finally {
+            deleteLessonBtn.disabled = false;
         }
     });
 
     completeLessonBtn.addEventListener('click', async () => {
-        if (!currentSelectedLesson) return;
+        if (!currentSelectedLesson || !statusSelect) return;
+
+        const prevStatus = currentSelectedLesson.status || 'scheduled';
+        const nextStatus = statusSelect.value;
+        if (nextStatus === prevStatus) return;
+
+        const balanceDelta = getBalanceDelta(prevStatus, nextStatus);
+        const completedDelta = getCompletedDelta(prevStatus, nextStatus);
 
         completeLessonBtn.disabled = true;
 
         try {
             const { error: lessonError } = await supabase
                 .from('lessons')
-                .update({ status: 'completed' })
+                .update({ status: nextStatus })
                 .eq('id', currentSelectedLesson.id);
 
             if (lessonError) throw lessonError;
 
-            if (currentSelectedLesson.studentId !== 'all') {
-                const student = students.find(stdn => String(stdn.id) === String(currentSelectedLesson.studentId));
-                if (student) {
-                    const newRemainder = (Number(student.remainderLessons) || 0) - 1;
-                    const newCount = (Number(student.countLessons) || 0) + 1;
-
-                    const { error: userError } = await supabase
-                        .from('users')
-                        .update({ remainderLessons: newRemainder, countLessons: newCount })
-                        .eq('id', student.id);
-
-                    if (userError) throw userError;
-
-                    student.remainderLessons = newRemainder;
-                    student.countLessons = newCount;
-                }
+            if (currentSelectedLesson.studentId !== 'all' && (balanceDelta !== 0 || completedDelta !== 0)) {
+                await adjustStudentBalance(
+                    currentSelectedLesson.studentId,
+                    balanceDelta,
+                    completedDelta,
+                    students
+                );
             }
 
-            currentSelectedLesson.status = 'completed';
+            currentSelectedLesson.status = nextStatus;
+
             if (onLessonCompleted) {
                 onLessonCompleted();
                 detailsModal.close();
             }
         } catch (err) {
-            console.error('Ошибка завершения урока:', err);
+            console.error('Ошибка обновления статуса урока:', err);
+            completeLessonBtn.disabled = statusSelect.value === (currentSelectedLesson.status || 'scheduled');
         }
     });
 }
@@ -277,9 +347,15 @@ export function openLessonDetails(lesson) {
     document.getElementById('detailLessonMeta').textContent = `${dateStr} • ${lesson.type || 'General'}`;
     document.getElementById('detailLessonTitle').textContent = 'Студент: ' + lesson.title;
 
+    const currentStatus = lesson.status || 'scheduled';
+    const statusSelect = document.getElementById('detailLessonStatus');
     const completeLessonBtn = document.getElementById('completeLessonBtn');
+
+    if (statusSelect) {
+        statusSelect.value = currentStatus;
+    }
     if (completeLessonBtn) {
-        completeLessonBtn.style.display = lesson.status === 'completed' ? 'none' : 'inline-flex';
+        completeLessonBtn.disabled = true;
     }
 
     const detailsModal = document.getElementById('lessonDetailsModal');

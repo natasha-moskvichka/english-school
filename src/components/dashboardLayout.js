@@ -107,7 +107,7 @@ export function renderDashboardLayout(userData) {
     ></button>
                 </div>
 
-                <button class="btn btn--logout logout-btn" type="button" aria-label="Выйти из аккаунта">
+                <button class="btn btn--logout" type="button" aria-label="Выйти из аккаунта">
                     <svg width="20" height="20" aria-hidden="true">
                         <use href="./fonts/sprite.svg#logout"></use>
                     </svg>

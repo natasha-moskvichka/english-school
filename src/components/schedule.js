@@ -84,7 +84,7 @@ async function initScheduleLogic(userData) {
         if (userData.role === 'admin' && teacherFilter) {
             const [lessonsRes, usersRes] = await Promise.all([
                 supabase.from('lessons').select('*'),
-                supabase.from('users').select('id, name, role').in('role', ['teacher', 'student'])
+                supabase.from('users').select('id, name, role, teacherId, remainderLessons').in('role', ['teacher', 'student'])
             ]);
 
             if (lessonsRes.error) throw lessonsRes.error;

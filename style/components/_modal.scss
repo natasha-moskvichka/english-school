@@ -99,6 +99,18 @@
     gap: 12px;
   }
 
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__status-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   &__title {
     margin: 0;
     font-size: 18px;
@@ -113,6 +125,27 @@
     background-color: var(--bg-subtle);
     color: var(--text-secondary);
     font-size: 14px;
+  }
+
+  .lesson-card {
+    &--completed {
+      opacity: 0.85;
+      border-left: 3px solid var(--color-success, #16a34a);
+    }
+
+    &--cancelled {
+      opacity: 0.6;
+      border-left: 3px solid var(--color-muted, #9ca3af);
+
+      .lesson-card__title {
+        text-decoration: line-through;
+      }
+    }
+
+    &--no_show {
+      opacity: 0.9;
+      border-left: 3px solid var(--color-danger, #dc2626);
+    }
   }
 
   &__footer {
