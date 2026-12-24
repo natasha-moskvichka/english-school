@@ -64,6 +64,20 @@ if (usersCount === 0) {
     }
 }
 
+const lessonsCount = db
+    .prepare("SELECT COUNT(*) AS cnt FROM records WHERE table_name = 'lessons'")
+    .get().cnt;
+
+const demoLessonsPath = path.join(__dirname, 'demo-lessons.json');
+if (lessonsCount === 0 && fs.existsSync(demoLessonsPath)) {
+    const demoLessons = JSON.parse(fs.readFileSync(demoLessonsPath, 'utf-8'));
+    const insertLesson = db.prepare(
+        'INSERT INTO records (table_name, id, data) VALUES (?, ?, ?)'
+    );
+    for (const lesson of demoLessons) {
+        insertLesson.run('lessons', String(lesson.id), JSON.stringify(lesson));
+    }
+}
 
 app.use(express.json({ limit: '5mb' }));
 

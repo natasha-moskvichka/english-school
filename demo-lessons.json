@@ -1,0 +1,88 @@
+[
+    {
+        "studentId": "student-1",
+        "type": "general",
+        "meetingLink": "",
+        "startDate": "2026-12-22T07:00:00.000Z",
+        "teacherId": "teacher-1",
+        "title": "Олеся Иванова",
+        "id": "les_1798034175633",
+        "status": "completed",
+        "priceStudent": "1500",
+        "teacherRate": "900",
+        "isBillable": true,
+        "teacherPayoutFactor": 1
+    },
+    {
+        "studentId": "student-1",
+        "type": "ielts",
+        "meetingLink": "",
+        "startDate": "2026-12-23T09:00:00.000Z",
+        "teacherId": "teacher-1",
+        "title": "Олеся Иванова",
+        "id": "les_1798034180619",
+        "status": "completed",
+        "priceStudent": "1500",
+        "teacherRate": "900"
+    },
+    {
+        "studentId": "student-1",
+        "type": "speakingClub",
+        "meetingLink": "",
+        "startDate": "2026-12-25T08:00:00.000Z",
+        "teacherId": "teacher-1",
+        "title": "Олеся Иванова",
+        "id": "les_1798034187438",
+        "status": "scheduled",
+        "priceStudent": "1500",
+        "teacherRate": "900"
+    },
+    {
+        "studentId": "51baa3f5-8f43-4ffd-9393-7738f3381e8b",
+        "type": "general",
+        "meetingLink": "",
+        "startDate": "2026-12-21T08:00:00.000Z",
+        "teacherId": "90bd2886-6de1-46fc-af5f-3728135e64be",
+        "title": "Артем",
+        "id": "les_1798034333974",
+        "status": "no_show",
+        "priceStudent": "1500",
+        "teacherRate": "900"
+    },
+    {
+        "studentId": "student-1",
+        "type": "general",
+        "meetingLink": "",
+        "startDate": "2026-12-21T11:00:00.000Z",
+        "teacherId": "teacher-1",
+        "title": "Олеся Иванова",
+        "id": "les_1798034339296",
+        "status": "cancelled",
+        "priceStudent": "1500",
+        "teacherRate": "900"
+    },
+    {
+        "studentId": "51baa3f5-8f43-4ffd-9393-7738f3381e8b",
+        "type": "general",
+        "meetingLink": "",
+        "startDate": "2026-12-24T06:00:00.000Z",
+        "teacherId": "90bd2886-6de1-46fc-af5f-3728135e64be",
+        "title": "Артем",
+        "id": "les_1798096092198",
+        "status": "scheduled",
+        "priceStudent": "1500",
+        "teacherRate": "900"
+    },
+    {
+        "studentId": "51baa3f5-8f43-4ffd-9393-7738f3381e8b",
+        "type": "general",
+        "meetingLink": "",
+        "startDate": "2026-12-23T07:00:00.000Z",
+        "teacherId": "90bd2886-6de1-46fc-af5f-3728135e64be",
+        "title": "Артем",
+        "id": "les_1798096837762",
+        "status": "completed",
+        "priceStudent": "1500",
+        "teacherRate": "900"
+    }
+]
