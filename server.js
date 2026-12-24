@@ -21,6 +21,50 @@ db.exec(`
   );
 `);
 
+const demoUsers = [
+    {
+        id: 'admin-1',
+        name: 'Администратор',
+        email: 'admin@test.com',
+        password: '123',
+        role: 'admin',
+    },
+    {
+        id: 'teacher-1',
+        name: 'Екатерина',
+        email: 'teacher@test.com',
+        password: '123',
+        role: 'teacher',
+    },
+    {
+        id: 'student-1',
+        name: 'Олеся Иванова',
+        email: 'student@test.com',
+        password: '123',
+        role: 'student',
+        level: 'B1',
+        defaultLessonTypeId: 'General',
+        teacherId: 'teacher-1',
+        remainderLessons: 6,
+        countLessons: 0,
+    },
+
+];
+
+const usersCount = db
+    .prepare("SELECT COUNT(*) AS cnt FROM records WHERE table_name = 'users'")
+    .get().cnt;
+
+if (usersCount === 0) {
+    const insertUser = db.prepare(
+        'INSERT INTO records (table_name, id, data) VALUES (?, ?, ?)'
+    );
+    for (const user of demoUsers) {
+        insertUser.run('users', user.id, JSON.stringify(user));
+    }
+}
+
+
 app.use(express.json({ limit: '5mb' }));
 
 function matchesOr(row, expr) {

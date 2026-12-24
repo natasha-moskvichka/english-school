@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eng-school-v1';
+const CACHE_NAME = 'eng-school-v3';
 
 // Базовые файлы оболочки приложения
 const CORE_ASSETS = [
@@ -19,7 +19,7 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
-// 2. Активация: удаляем старые версии кэша (если сменили v1 на v2)
+// 2. Активация: удаляем старые версии кэша
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((keys) =>
@@ -33,19 +33,25 @@ self.addEventListener('activate', (event) => {
     self.clients.claim();
 });
 
-// 3. Перехват запросов: сначала сеть, при сбое — кэш (запросы к Supabase не трогаем)
+// 3. Перехват запросов: сначала сеть, при сбое — кэш (запросы к API не трогаем)
 self.addEventListener('fetch', (event) => {
     const { request } = event;
+    const url = new URL(request.url);
 
-    // Игнорируем POST/PATCH/DELETE и любые запросы к базе данных Supabase
-    if (request.method !== 'GET' || request.url.includes('supabase.co')) {
+    if (
+        request.method !== 'GET' ||
+        request.mode === 'navigate' ||
+        (request.cache === 'only-if-cached' && request.mode !== 'same-origin') ||
+        url.origin !== self.location.origin ||
+        url.pathname.startsWith('/api/')
+    ) {
         return;
     }
+
 
     event.respondWith(
         fetch(request)
             .then((networkResponse) => {
-                // Если ответ успешный — обновляем его копию в кэше
                 if (networkResponse && networkResponse.status === 200) {
                     const responseClone = networkResponse.clone();
                     caches.open(CACHE_NAME).then((cache) => {
@@ -55,7 +61,6 @@ self.addEventListener('fetch', (event) => {
                 return networkResponse;
             })
             .catch(() => {
-                // Если сети нет или она зависла — достаём из кэша
                 return caches.match(request);
             })
     );

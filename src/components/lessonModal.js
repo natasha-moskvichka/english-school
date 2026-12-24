@@ -1,7 +1,6 @@
-import { supabase } from '../supabase.js';
-import { renderIcon } from "./util.js";
-
-const CHARGED_STATUSES = new Set(['completed', 'no_show']);
+import { createLesson, deleteLesson, fetchUserById, updateLesson, updateUser } from './api.js';
+import { calculateLessonDelta, getHoursUntilLesson, getStatusImpact } from './lessonPolicy.js';
+import { renderIcon } from './util.js';
 
 export function generateLessonModal() {
     return `
@@ -83,9 +82,10 @@ export function generateLessonModal() {
                 <select name="status" id="detailLessonStatus" class="modal__input lesson-details__status-select">
                     <option value="scheduled">Запланирован</option>
                     <option value="completed">Проведён</option>
-                    <option value="cancelled">Отменён вовремя</option>
-                    <option value="no_show">Прогул / Сгорел</option>
+                    <option value="cancelled">Отменён вовремя (без списания)</option>
+                    <option value="no_show">Прогул / Сгорел (-1 урок)</option>
                 </select>
+                <p class="lesson-details__hint" id="statusPolicyHint" hidden></p>
             </div>
 
             <div class="lesson-details__footer">
@@ -99,36 +99,44 @@ export function generateLessonModal() {
 
 let currentSelectedLesson = null;
 
-function getBalanceDelta(prevStatus, nextStatus) {
-    const prevWeight = CHARGED_STATUSES.has(prevStatus) ? 1 : 0;
-    const nextWeight = CHARGED_STATUSES.has(nextStatus) ? 1 : 0;
-    return nextWeight - prevWeight;
+function updatePolicyHint(lesson, selectedStatus) {
+    const hintEl = document.getElementById('statusPolicyHint');
+    if (!hintEl || !lesson) return;
+
+    if (selectedStatus !== 'cancelled' && selectedStatus !== 'no_show') {
+        hintEl.hidden = true;
+        hintEl.textContent = '';
+        return;
+    }
+
+    const hoursLeft = getHoursUntilLesson(lesson.startDate);
+    const rounded = Math.round(Math.abs(hoursLeft) * 10) / 10;
+
+    if (selectedStatus === 'cancelled') {
+        hintEl.textContent = hoursLeft >= 12
+            ? `До урока ${rounded} ч (≥ 12 ч): урок не списывается, доход школы не начисляется.`
+            : `До урока меньше 12 ч: оставляйте «Отменён», только если причина уважительная.`;
+    } else {
+        hintEl.textContent = hoursLeft < 12
+            ? 'Менее 12 ч или неявка: спишется 1 урок, школа получит оплату.'
+            : `До урока ещё ${rounded} ч (≥ 12 ч) — проверьте, не отмена ли это вовремя.`;
+    }
+
+    hintEl.hidden = false;
 }
 
-function getCompletedDelta(prevStatus, nextStatus) {
-    const prevCompleted = prevStatus === 'completed' ? 1 : 0;
-    const nextCompleted = nextStatus === 'completed' ? 1 : 0;
-    return nextCompleted - prevCompleted;
-}
+async function applyStudentDelta(studentId, delta, localStudents) {
+    if (studentId === 'all' || !studentId) return;
+    if (delta.remainderLessonsDelta === 0 && delta.countLessonsDelta === 0) return;
 
-async function adjustStudentBalance(studentId, balanceDelta, completedDelta, localStudents) {
-    const { data: freshStudent, error: fetchError } = await supabase
-        .from('users')
-        .select('remainderLessons, countLessons')
-        .eq('id', studentId)
-        .single();
+    const freshStudent = await fetchUserById(studentId);
+    const newRemainder = (Number(freshStudent.remainderLessons) || 0) + delta.remainderLessonsDelta;
+    const newCount = Math.max(0, (Number(freshStudent.countLessons) || 0) + delta.countLessonsDelta);
 
-    if (fetchError) throw fetchError;
-
-    const newRemainder = (Number(freshStudent.remainderLessons) || 0) - balanceDelta;
-    const newCount = Math.max(0, (Number(freshStudent.countLessons) || 0) + completedDelta);
-
-    const { error: updateError } = await supabase
-        .from('users')
-        .update({ remainderLessons: newRemainder, countLessons: newCount })
-        .eq('id', studentId);
-
-    if (updateError) throw updateError;
+    await updateUser(studentId, {
+        remainderLessons: newRemainder,
+        countLessons: newCount,
+    });
 
     const localStudent = localStudents.find(stdn => String(stdn.id) === String(studentId));
     if (localStudent) {
@@ -188,9 +196,9 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
         if (balanceWarning) {
             if (balance <= 0) {
                 balanceWarning.innerHTML = `
-            ${renderIcon('warning', 18)}
-            <span>Внимание: баланс ученика ${balance} ур. Занятие будет проведено в долг!</span>
-        `;
+                    ${renderIcon('warning', 18)}
+                    <span>Внимание: баланс ученика ${balance} ур. Занятие будет проведено в долг!</span>
+                `;
                 balanceWarning.hidden = false;
             } else {
                 balanceWarning.hidden = true;
@@ -213,8 +221,11 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
             lessonData.title = currentStudent ? currentStudent.name : 'Урок';
         }
 
+        const initialImpact = getStatusImpact('scheduled');
         lessonData.id = `les_${Date.now()}`;
         lessonData.status = 'scheduled';
+        lessonData.isBillable = initialImpact.isBillable;
+        lessonData.teacherPayoutFactor = initialImpact.teacherPayoutFactor;
         lessonData.priceStudent = '1500';
         lessonData.teacherRate = '900';
         lessonData.teacherId = lessonData.teacherId || null;
@@ -230,13 +241,7 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
         }
 
         try {
-            const { data: createdLesson, error } = await supabase
-                .from('lessons')
-                .insert([lessonData])
-                .select()
-                .single();
-
-            if (error) throw error;
+            const createdLesson = await createLesson(lessonData);
 
             if (onLessonSaved) {
                 onLessonSaved(createdLesson);
@@ -255,6 +260,7 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
         if (!currentSelectedLesson) return;
         const currentStatus = currentSelectedLesson.status || 'scheduled';
         completeLessonBtn.disabled = statusSelect.value === currentStatus;
+        updatePolicyHint(currentSelectedLesson, statusSelect.value);
     });
 
     deleteLessonBtn.addEventListener('click', async () => {
@@ -264,24 +270,10 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
 
         try {
             const prevStatus = currentSelectedLesson.status || 'scheduled';
-            const balanceRefund = CHARGED_STATUSES.has(prevStatus) ? 1 : 0;
-            const completedRefund = prevStatus === 'completed' ? 1 : 0;
+            const refundDelta = calculateLessonDelta(prevStatus, 'cancelled');
 
-            if (currentSelectedLesson.studentId !== 'all' && (balanceRefund !== 0 || completedRefund !== 0)) {
-                await adjustStudentBalance(
-                    currentSelectedLesson.studentId,
-                    -balanceRefund,
-                    -completedRefund,
-                    students
-                );
-            }
-
-            const { error } = await supabase
-                .from('lessons')
-                .delete()
-                .eq('id', currentSelectedLesson.id);
-
-            if (error) throw error;
+            await applyStudentDelta(currentSelectedLesson.studentId, refundDelta, students);
+            await deleteLesson(currentSelectedLesson.id);
 
             if (onLessonDeleted) {
                 onLessonDeleted(currentSelectedLesson.id);
@@ -301,29 +293,22 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
         const nextStatus = statusSelect.value;
         if (nextStatus === prevStatus) return;
 
-        const balanceDelta = getBalanceDelta(prevStatus, nextStatus);
-        const completedDelta = getCompletedDelta(prevStatus, nextStatus);
+        const delta = calculateLessonDelta(prevStatus, nextStatus);
 
         completeLessonBtn.disabled = true;
 
         try {
-            const { error: lessonError } = await supabase
-                .from('lessons')
-                .update({ status: nextStatus })
-                .eq('id', currentSelectedLesson.id);
+            await updateLesson(currentSelectedLesson.id, {
+                status: nextStatus,
+                isBillable: delta.nextSnapshot.isBillable,
+                teacherPayoutFactor: delta.nextSnapshot.teacherPayoutFactor,
+            });
 
-            if (lessonError) throw lessonError;
-
-            if (currentSelectedLesson.studentId !== 'all' && (balanceDelta !== 0 || completedDelta !== 0)) {
-                await adjustStudentBalance(
-                    currentSelectedLesson.studentId,
-                    balanceDelta,
-                    completedDelta,
-                    students
-                );
-            }
+            await applyStudentDelta(currentSelectedLesson.studentId, delta, students);
 
             currentSelectedLesson.status = nextStatus;
+            currentSelectedLesson.isBillable = delta.nextSnapshot.isBillable;
+            currentSelectedLesson.teacherPayoutFactor = delta.nextSnapshot.teacherPayoutFactor;
 
             if (onLessonCompleted) {
                 onLessonCompleted();
@@ -342,7 +327,7 @@ export function openLessonDetails(lesson) {
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
     });
     document.getElementById('detailLessonMeta').textContent = `${dateStr} • ${lesson.type || 'General'}`;
     document.getElementById('detailLessonTitle').textContent = 'Студент: ' + lesson.title;
@@ -357,6 +342,8 @@ export function openLessonDetails(lesson) {
     if (completeLessonBtn) {
         completeLessonBtn.disabled = true;
     }
+
+    updatePolicyHint(lesson, currentStatus);
 
     const detailsModal = document.getElementById('lessonDetailsModal');
     currentSelectedLesson = lesson;

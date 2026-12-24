@@ -1,6 +1,7 @@
+import { fetchLessons, fetchUsersByRoles } from './api.js';
 import { generateLessonModal, initModalEvents, openLessonDetails } from './lessonModal.js';
+import { STATUS_LABELS } from './lessonPolicy.js';
 import { renderIcon, renderLoader } from './util.js';
-import { supabase } from '../supabase.js';
 
 function getStartOfWeek(offsetWeeks = 0) {
     const now = new Date();
@@ -9,6 +10,27 @@ function getStartOfWeek(offsetWeeks = 0) {
     const monday = new Date(now.setDate(diff));
     monday.setHours(0, 0, 0, 0);
     return monday;
+}
+
+function renderLessonCard(lesson, extraClass = '') {
+    const status = lesson.status || 'scheduled';
+    const statusLabel = STATUS_LABELS[status] || STATUS_LABELS.scheduled;
+    const type = lesson.type || 'general';
+    const showMeetingLink = lesson.meetingLink && status === 'scheduled';
+    const extra = extraClass ? ` ${extraClass}` : '';
+
+    return `
+        <div
+            class="lesson-card lesson-card--${type} lesson-card--status-${status}${extra}"
+            title="${lesson.title} (${statusLabel})"
+            data-id="${lesson.id}"
+        >
+            <span class="lesson-card__status" title="${statusLabel}" aria-label="${statusLabel}"></span>
+            <div class="lesson-card__title">${lesson.title}</div>
+            <div class="lesson-card__meta">${lesson.type || 'General'}</div>
+            ${showMeetingLink ? `<a href="${lesson.meetingLink}" target="_blank" rel="noopener noreferrer" class="lesson-card__link">Войти →</a>` : ''}
+        </div>
+    `;
 }
 
 export function renderSchedule(userData) {
@@ -79,19 +101,16 @@ async function initScheduleLogic(userData) {
     let weekOffset = 0;
     let allLessons = [];
 
-    // 1. Загружаем уроки (и только нужные поля пользователей для админа)
+    // 1. Загружаем уроки (и пользователей для админа) через api.js
     try {
         if (userData.role === 'admin' && teacherFilter) {
-            const [lessonsRes, usersRes] = await Promise.all([
-                supabase.from('lessons').select('*'),
-                supabase.from('users').select('id, name, role, teacherId, remainderLessons').in('role', ['teacher', 'student'])
+            const [lessonsData, usersData] = await Promise.all([
+                fetchLessons(),
+                fetchUsersByRoles(['teacher', 'student']),
             ]);
 
-            if (lessonsRes.error) throw lessonsRes.error;
-            if (usersRes.error) throw usersRes.error;
-
-            allLessons = lessonsRes.data || [];
-            const users = usersRes.data || [];
+            allLessons = lessonsData || [];
+            const users = usersData || [];
 
             const teachers = users.filter(user => user.role === 'teacher');
             const students = users.filter(user => user.role === 'student');
@@ -127,8 +146,7 @@ async function initScheduleLogic(userData) {
                 () => renderGrid()
             );
         } else {
-            const { data, error } = await supabase.from('lessons').select('*');
-            if (error) throw error;
+            const data = await fetchLessons();
             allLessons = data || [];
         }
     } catch (err) {
@@ -197,14 +215,11 @@ async function initScheduleLogic(userData) {
             listHtml += dayLessons.map(lesson => {
                 const start = new Date(lesson.startDate);
                 const timeStr = start.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
                 return `
                     <div class="mobile-lesson-row">
                         <div class="mobile-lesson-row__time">${timeStr}</div>
-                        <div class="lesson-card lesson-card--${lesson.type || 'general'} mobile-lesson-row__card" data-id="${lesson.id}">
-                            <div class="lesson-card__title">${lesson.title}</div>
-                            <div class="lesson-card__meta">${lesson.type || 'General'}</div>
-                            ${lesson.meetingLink ? `<a href="${lesson.meetingLink}" target="_blank" class="lesson-card__link">Войти →</a>` : ''}
-                        </div>
+                        ${renderLessonCard(lesson, 'mobile-lesson-row__card')}
                     </div>
                 `;
             }).join('');
@@ -260,14 +275,12 @@ async function initScheduleLogic(userData) {
             return false;
         });
 
-        // На мобильных устройствах сразу рисуем только мобильную версию, не нагружая DOM сеткой 13x7
         if (window.innerWidth <= 768) {
             grid.innerHTML = '';
             renderMobileView(startOfWeek, visibleLessons);
             return;
         }
 
-        // Десктопная сетка: собираем весь HTML в одну строку и вставляем за 1 раз
         const daysNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
         const todayStr = new Date().toDateString();
         let gridHtml = `<div class="calendar-corner">Время</div>`;
@@ -301,13 +314,7 @@ async function initScheduleLogic(userData) {
                     return lDay === dayIndex && d.getHours() === hour;
                 });
 
-                const cardsHtml = slotLessons.map(lesson => `
-                    <div class="lesson-card lesson-card--${lesson.type || 'general'}" title="${lesson.title}" data-id="${lesson.id}">
-                        <div class="lesson-card__title">${lesson.title}</div>
-                        <div class="lesson-card__meta">${lesson.type || 'General'}</div>
-                        ${lesson.meetingLink ? `<a href="${lesson.meetingLink}" target="_blank" class="lesson-card__link">Войти →</a>` : ''}
-                    </div>
-                `).join('');
+                const cardsHtml = slotLessons.map(lesson => renderLessonCard(lesson)).join('');
 
                 gridHtml += `
                     <div class="calendar-cell" data-slot="${isoSlot}">
@@ -325,9 +332,6 @@ async function initScheduleLogic(userData) {
     const mobileAddBtn = document.getElementById('mobileAddLessonBtn');
 
     if (userData.role === 'admin') {
-        const addLesson = document.getElementById('lesson');
-        const lessonTitle = document.querySelector('.lesson-title');
-
         if (mobileAddBtn) {
             mobileAddBtn.addEventListener('click', () => {
                 const startOfWeek = getStartOfWeek(weekOffset);
@@ -335,23 +339,6 @@ async function initScheduleLogic(userData) {
                 targetDate.setDate(startOfWeek.getDate() + selectedDayIndex);
                 targetDate.setHours(10, 0, 0, 0);
                 openCreateLessonModal(targetDate);
-
-                const startLessonInput = document.querySelector('input[name="startDate"]');
-                if (startLessonInput) {
-                    startLessonInput.value = targetDate.toISOString();
-                }
-
-                if (lessonTitle) {
-                    lessonTitle.textContent = targetDate.toLocaleString('ru-RU', {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    });
-                }
-
-                addLesson.showModal();
             });
         }
 
@@ -367,25 +354,10 @@ async function initScheduleLogic(userData) {
                 return;
             }
 
-            const startLesson = document.querySelector('input[name="startDate"]');
             const cell = e.target.closest('.calendar-cell');
             if (!cell) return;
 
-            startLesson.value = cell.dataset.slot;
             openCreateLessonModal(new Date(cell.dataset.slot));
-
-            const slotDate = new Date(cell.dataset.slot);
-            if (lessonTitle) {
-                lessonTitle.textContent = slotDate.toLocaleString('ru-RU', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-            }
-
-            addLesson.showModal();
         });
     }
 
@@ -395,8 +367,13 @@ async function initScheduleLogic(userData) {
 function openCreateLessonModal(targetDate) {
     const addLesson = document.getElementById('lesson');
     const lessonTitle = document.querySelector('.lesson-title');
+    const startLessonInput = document.querySelector('input[name="startDate"]');
     const dateInput = document.getElementById('lessonDateInput');
     const timeSelect = document.getElementById('lessonTimeSelect');
+
+    if (startLessonInput) {
+        startLessonInput.value = targetDate.toISOString();
+    }
 
     const year = targetDate.getFullYear();
     const month = String(targetDate.getMonth() + 1).padStart(2, '0');
@@ -407,8 +384,16 @@ function openCreateLessonModal(targetDate) {
     if (timeSelect) timeSelect.value = `${hours}:00`;
 
     if (lessonTitle) {
-        lessonTitle.textContent = 'Новый урок';
+        lessonTitle.textContent = targetDate.toLocaleString('ru-RU', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
     }
 
-    addLesson.showModal();
+    if (addLesson && !addLesson.open) {
+        addLesson.showModal();
+    }
 }

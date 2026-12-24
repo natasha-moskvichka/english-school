@@ -221,7 +221,7 @@ async function initStudentLogic() {
                 const { data: createdStudent, error: insertError } = await supabase
                     .from('users')
                     .insert([studentData])
-                    .select()
+                    .select('*')
                     .single();
 
                 if (insertError) throw insertError;
@@ -244,7 +244,7 @@ async function initStudentLogic() {
                     .from('users')
                     .update(studentData)
                     .eq('id', editingStudentId)
-                    .select()
+                    .select('*')
                     .single();
 
                 if (updateError) throw updateError;
@@ -278,7 +278,7 @@ function renderRows (studentsList, teacherList) {
         <div class="data-table__cell-main">
             <div class="data-table__name">${currentStudent.name}</div>
             <div class="data-table__subtext">
-                ${currentStudent.level} <span class="mobile-only-inline">• ${currentStudent.defaultLessonTypeId}</span>
+                ${currentStudent.level || '—'} <span class="mobile-only-inline">• ${currentStudent.defaultLessonTypeId}</span>
             </div>
         </div>
     
