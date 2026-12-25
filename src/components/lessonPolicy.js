@@ -10,6 +10,16 @@ export const SCHOOL_POLICY = {
     teacherNoShowRate: 0.5,
 };
 
+export const LESSON_RATES = {
+    general: { priceStudent: 1500, teacherRate: 900 },
+    ielts: { priceStudent: 2000, teacherRate: 1200 },
+    speakingClub: { priceStudent: 800, teacherRate: 1000 },
+};
+
+export function getLessonRates(type = 'general') {
+    return LESSON_RATES[type] || LESSON_RATES.general;
+}
+
 export function getStatusImpact(status = 'scheduled', policy = SCHOOL_POLICY) {
     switch (status) {
         case 'completed':

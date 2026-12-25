@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    base: '/english-school/',
+    base: process.env.VITE_BASE || '/english-school/',
     server: {
         proxy: {
             '/api': {
@@ -11,4 +11,3 @@ export default defineConfig({
         },
     },
 });
-

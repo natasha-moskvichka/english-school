@@ -288,27 +288,15 @@
     color: var(--color-sched-burgundy);
   }
 
-  &__link {
-    align-self: flex-start;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    text-decoration: none;
-    padding: 6px 12px;
-    background-color: rgba(79, 70, 229, 0.08);
-    border-radius: 8px;
-    transition: background-color 0.2s ease;
-
-    &:hover {
-      background-color: rgba(79, 70, 229, 0.15);
-    }
+  &__revision p:first-child {
+    padding-bottom: 4px;
   }
 
   // Блок с формой ответа
   &__answer-form {
     margin-top: auto;
     padding-top: 12px;
-    border-top: 1px solid var(--color-border, #e5e7eb);
+    border-top: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -318,7 +306,7 @@
     width: 100%;
     min-height: 85px;
     padding: 12px;
-    border: 1px solid var(--color-border, #d1d5db);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
     font-family: inherit;
     font-size: 14px;
@@ -329,22 +317,6 @@
     &:focus {
       outline: none;
       border-color: var(--accent-primary);
-    }
-  }
-
-  // Блок с отправленным ответом
-  &__submitted-info {
-    margin-top: auto;
-    padding: 12px;
-    background-color: #fffbeb;
-    border-radius: 10px;
-    border: 1px solid #fde68a;
-
-    p {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.4;
-      color: #92400e;
     }
   }
 

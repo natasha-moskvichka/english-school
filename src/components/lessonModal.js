@@ -1,5 +1,5 @@
 import { createLesson, deleteLesson, fetchUserById, updateLesson, updateUser } from './api.js';
-import { calculateLessonDelta, getHoursUntilLesson, getStatusImpact } from './lessonPolicy.js';
+import { calculateLessonDelta, getHoursUntilLesson, getLessonRates, getStatusImpact } from './lessonPolicy.js';
 import { renderIcon } from './util.js';
 
 export function generateLessonModal() {
@@ -112,16 +112,21 @@ function updatePolicyHint(lesson, selectedStatus) {
     const hoursLeft = getHoursUntilLesson(lesson.startDate);
     const rounded = Math.round(Math.abs(hoursLeft) * 10) / 10;
 
-    if (selectedStatus === 'cancelled') {
+    if (hoursLeft < 0) {
+        hintEl.textContent = selectedStatus === 'cancelled'
+            ? 'Урок уже прошёл: оставляйте «Отменён», если отмена была согласована заранее или по уважительной причине.'
+            : 'Урок уже прошёл: при неявке спишется 1 урок, школа получит оплату.';
+    } else if (selectedStatus === 'cancelled') {
         hintEl.textContent = hoursLeft >= 12
             ? `До урока ${rounded} ч (≥ 12 ч): урок не списывается, доход школы не начисляется.`
-            : `До урока меньше 12 ч: оставляйте «Отменён», только если причина уважительная.`;
+            : 'До урока меньше 12 ч: оставляйте «Отменён», только если причина уважительная.';
     } else {
         hintEl.textContent = hoursLeft < 12
-            ? 'Менее 12 ч или неявка: спишется 1 урок, школа получит оплату.'
+            ? 'Менее 12 ч до начала: спишется 1 урок, школа получит оплату.'
             : `До урока ещё ${rounded} ч (≥ 12 ч) — проверьте, не отмена ли это вовремя.`;
     }
 
+    hintEl.className = `lesson-details__hint lesson-details__hint--${selectedStatus}`;
     hintEl.hidden = false;
 }
 
@@ -216,18 +221,20 @@ export function initModalEvents(students, teachers, onLessonSaved, onLessonDelet
 
         if (lessonData.studentId === 'all') {
             lessonData.title = 'Speaking Club';
+            lessonData.type = 'speakingClub';
         } else {
             const currentStudent = students.find(student => String(student.id) === String(lessonData.studentId));
             lessonData.title = currentStudent ? currentStudent.name : 'Урок';
         }
 
+        const { priceStudent, teacherRate } = getLessonRates(lessonData.type);
         const initialImpact = getStatusImpact('scheduled');
         lessonData.id = `les_${Date.now()}`;
         lessonData.status = 'scheduled';
         lessonData.isBillable = initialImpact.isBillable;
         lessonData.teacherPayoutFactor = initialImpact.teacherPayoutFactor;
-        lessonData.priceStudent = '1500';
-        lessonData.teacherRate = '900';
+        lessonData.priceStudent = String(priceStudent);
+        lessonData.teacherRate = String(teacherRate);
         lessonData.teacherId = lessonData.teacherId || null;
 
         const dateVal = document.getElementById('lessonDateInput')?.value;
